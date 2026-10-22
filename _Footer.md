@@ -1,0 +1,1 @@
+This wiki describes artwright 0.1.0 (not yet released; the `main` branch at `997f5b9`) and was last updated on 2026-10-22. The plugin is MIT licensed. Report problems in the [issues](https://github.com/m4bwav/artwright/issues). It installs from the repository: [m4bwav/artwright](https://github.com/m4bwav/artwright).
