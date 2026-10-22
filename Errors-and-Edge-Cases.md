@@ -100,10 +100,11 @@ aw.py degrade: error: argument --kind: invalid choice: 'sharpen' (choose from sa
 The wording of these lines comes from Python: on Python 3.9 the choices are quoted (`'saturate', 'crush', ...`)
 and the usage wraps differently.
 
-## A tie in both orders counts as a win
+## A tie in both orders
 
-A known issue on `main` at `997f5b9`. When both orders are recorded as `tie`, the pair resolves as `decided` with
-`winner: null`, not as a tie, and `rank` then counts it as a win for the second file given to `compare prepare`.
+Fixed on `main` at `ea21c30` (2026-10-22). Before that, at `997f5b9`, a pair whose two orders were both recorded as
+`tie` resolved as `decided` with `winner: null`, and `rank` counted it as a win for the second file. Now it is a
+tie:
 
 ```sh
 python aw.py compare record 7313d500b577 1 tie --work evens
@@ -116,7 +117,7 @@ The second record prints:
 {
  "pair": "7313d500b577",
  "resolved": {
-  "status": "decided",
+  "status": "tie",
   "winner": null,
   "flipped": false
  },
@@ -124,46 +125,9 @@ The second record prints:
 }
 ```
 
-```sh
-python aw.py rank --work evens
-```
-
-prints:
-
-```text
-{
- "ranking": [
-  {
-   "rank": 1,
-   "file": "noon.png",
-   "sha256": "1139a0a24d75eabd11ce68c29b4c1c62c69782d5046fd09d1f2d4028088a3834",
-   "strength": 2.13,
-   "wins": 1,
-   "losses": 0,
-   "ties": 0,
-   "close_to_next": false
-  },
-  {
-   "rank": 2,
-   "file": "dusk.png",
-   "sha256": "01069b7b7057f04bb65c47b1bd01c995bcae247570c53c24e6b7dde6053350c0",
-   "strength": 0.469,
-   "wins": 0,
-   "losses": 1,
-   "ties": 0,
-   "close_to_next": null
-  }
- ],
- "games": 1,
- "abstained": [],
- "note": "close_to_next: strengths within 1.5x or never compared directly; do not claim an order there",
- "ok": true
-}
-```
-
-`noon.png` (the second file) gets a win, and `abstained` is empty. Until this is fixed, treat `"status": "decided"`
-with `"winner": null` as a tie, and do not record `tie` for both orders of a pair you will rank: record the picks,
-or leave the pair out.
+and `rank --work evens` gives both files `"ties": 1`, equal strengths, `close_to_next: true` on the first row, and
+lists the pair under `abstained` with `"reason": "tie"`. If you still have work folders ranked by the older
+`aw.py`, re-run `rank` on them.
 
 ## The grid is the largest block that fits
 

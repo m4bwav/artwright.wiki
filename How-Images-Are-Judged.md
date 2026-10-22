@@ -29,7 +29,7 @@ each order counts; later records for the same order are re-queries.
 | the orders picked different images | `tie` | `flipped: true`, `flag: "orders disagree: show a human"` |
 | a split, then a re-query agreeing with one side | `decided` | `flipped: true`, `tiebreak: true`: the winner is the side the first re-query that is not a tie names |
 | one order a pick, the other `tie` | `tie` | `flipped: false`; a re-query naming the picked side breaks it |
-| both orders `tie` | `decided` with `winner: null` | a known issue: see [Errors and edge cases](Errors-and-Edge-Cases#a-tie-in-both-orders-counts-as-a-win) |
+| both orders `tie` | `tie` | `flipped: false`; fixed at `ea21c30`, see [Errors and edge cases](Errors-and-Edge-Cases#a-tie-in-both-orders) |
 
 The orders disagreeing, run on `dusk.png` and `noon.png` in a work folder named `flip`:
 
