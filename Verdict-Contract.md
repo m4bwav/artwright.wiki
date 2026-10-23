@@ -54,7 +54,7 @@ print `"valid": true`.
 | `artwright` | the contract version, `"1"` |
 | `kind` | `pairwise`, `brief-fit`, `critique` or `pixel` |
 | `brief` | the brief as given |
-| `rubric` | `{"id": "artwright-judge", "version": "1"}` |
+| `rubric` | `{"id": "artwright-judge", "version": "2"}` since 0.3.0 (`"1"` before); `verdict init` writes it. The contract version stayed `"1"` |
 | `judge` | `{"model": ..., "prompt_version": "1"}`; `model` is `null` until the skill fills it |
 | `created`, `updated` | local time, ISO 8601 to the second |
 | `status` | `draft` or `final` |
@@ -152,7 +152,10 @@ prints:
  ],
  "games": 0,
  "abstained": [],
- "note": "close_to_next: strengths within 1.5x or never compared directly; do not claim an order there",
+ "cycles": [],
+ "cycle_count": 0,
+ "top_in_cycle": false,
+ "note": "close_to_next: strengths within 1.5x, never compared directly, or inside a cycle (A beat B, B beat C, C beat A); do not claim an order there. top_in_cycle: the winner is close, say so",
  "next_pairs": [
   [
    "batch/fox_04.png",
@@ -235,7 +238,10 @@ prints:
    "reason": "orders disagree: show a human"
   }
  ],
- "note": "close_to_next: strengths within 1.5x or never compared directly; do not claim an order there",
+ "cycles": [],
+ "cycle_count": 0,
+ "top_in_cycle": false,
+ "note": "close_to_next: strengths within 1.5x, never compared directly, or inside a cycle (A beat B, B beat C, C beat A); do not claim an order there. top_in_cycle: the winner is close, say so",
  "verdict": "batch/artwright/verdict.json",
  "ok": true
 }

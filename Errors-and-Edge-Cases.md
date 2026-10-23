@@ -1,4 +1,5 @@
-Every error `aw.py` prints, the inputs that behave unexpectedly, and the known issues on `main` at `997f5b9`.
+Every error `aw.py` prints and the inputs that behave unexpectedly, in 0.3.0 (the `v0.3.0` tag, commit `2c13c08`).
+No known issues are open; the one fixed since 0.1.0 is on [Versions and upgrading](Versions-and-Upgrading#a-tie-in-both-orders).
 
 ## Error messages
 
@@ -19,6 +20,10 @@ A failure `aw.py` catches prints `{"ok": false, "error": "..."}` and exits 1. Ea
 | `verdict validate renders` (no verdict there) | `no renders/artwright/verdict.json` |
 | `cache label A B 1` | `cache label A B a\|b\|tie  (the human's pick)` |
 | `hash renders/render_01.png missing.png` | `no such file: missing.png` |
+| `comp dusk.png --subject 0.5,0.5` (also `light --box`) | `a box is x,y,w,h as fractions of width and height, e.g. 0.3,0.2,0.4,0.6` |
+| `light dusk.png --box left,top,half,half` | `ValueError: could not convert string to float: 'left'` |
+| `light grey.png` (one flat grey) | `one value family only: nothing to compare` |
+| `depth dusk.png --depth missing.png` | `no such file: missing.png` |
 | `info photo.jpg` with no Pillow and no ffmpeg | `cannot decode .jpg: install Pillow (pip install pillow) or ffmpeg` (inside the item) |
 
 One of them in full:
@@ -91,43 +96,33 @@ gives, on stderr:
 
 ```text
 usage: aw.py degrade [-h] -o OUT
-                     --kind {saturate,crush,crop,jpeg,orphans,mixels,blur}
+                     --kind {saturate,crush,crop,jpeg,orphans,mixels,blur,warm-shadows,glow-shadows,uniform-sat,midgrey,haze-off,hotspot,tangent}
                      [--seed SEED]
                      image
-aw.py degrade: error: argument --kind: invalid choice: 'sharpen' (choose from saturate, crush, crop, jpeg, orphans, mixels, blur)
+aw.py degrade: error: argument --kind: invalid choice: 'sharpen' (choose from saturate, crush, crop, jpeg, orphans, mixels, blur, warm-shadows, glow-shadows, uniform-sat, midgrey, haze-off, hotspot, tangent)
 ```
 
 The wording of these lines comes from Python: on Python 3.9 the choices are quoted (`'saturate', 'crush', ...`)
 and the usage wraps differently.
 
-## A tie in both orders
+## aw.py without aw_measure.py
 
-Fixed on `main` at `ea21c30` (2026-10-22). Before that, at `997f5b9`, a pair whose two orders were both recorded as
-`tie` resolved as `decided` with `winner: null`, and `rank` counted it as a win for the second file. Now it is a
-tie:
+Since 0.2.0, `aw.py` imports `aw_measure.py` from its own folder when it starts. A copy of `aw.py` on its own fails
+before any command runs, `--version` included, with a Python traceback on stderr and exit 1:
 
 ```sh
-python aw.py compare record 7313d500b577 1 tie --work evens
-python aw.py compare record 7313d500b577 2 tie --work evens
+mkdir -p lone && cp aw.py lone/
+python lone/aw.py --version 2>&1 | tail -n 1; echo "exit ${PIPESTATUS[0]}"
 ```
 
-The second record prints:
+prints:
 
 ```text
-{
- "pair": "7313d500b577",
- "resolved": {
-  "status": "tie",
-  "winner": null,
-  "flipped": false
- },
- "ok": true
-}
+ModuleNotFoundError: No module named 'aw_measure'
+exit 1
 ```
 
-and `rank --work evens` gives both files `"ties": 1`, equal strengths, `close_to_next: true` on the first row, and
-lists the pair under `abstained` with `"reason": "tie"`. If you still have work folders ranked by the older
-`aw.py`, re-run `rank` on them.
+Copy or link the whole `scripts` folder, or the whole `skills/artwright` folder, never `aw.py` alone.
 
 ## The grid is the largest block that fits
 

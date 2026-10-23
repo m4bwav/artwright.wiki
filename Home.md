@@ -4,14 +4,15 @@ artwright is a plugin of four skills and one command-line script that give an AI
 critiques art, names styles and movements with the traits that prove them, answers art-history and art-market
 questions from sources, checks pixel art, and compares generated images two at a time, in both orders, blind to
 file names. The script, `aw.py`, does the measuring: image sizes and token costs, contact sheets, colour and value
-statistics, pixel-art checks, pair images, a Bradley-Terry ranking and the `verdict.json` file that other plugins
-read.
+statistics, light, colour and composition measures, pixel-art checks, pair images, a Bradley-Terry ranking and the
+`verdict.json` file that other plugins read.
 
 It does not generate images, edit them, fix pixel grids, judge video or score brand fidelity. It judges, explains
 and says what to change next.
 
-artwright is not yet released: no version is tagged, and the plugin manifest says 0.1.0. It installs as a Claude
-Code plugin straight from this repository, and the skill folders work in other agents that read skills. In Claude
+The current release is 0.3.0, tagged `v0.3.0` on 2026-10-23, the first tagged release
+([Versions and upgrading](Versions-and-Upgrading)). It installs as a Claude Code plugin straight from this
+repository, and the skill folders, also in the release's zip, work in other agents that read skills. In Claude
 Code, type these two commands.
 
 ```
@@ -77,18 +78,22 @@ prints one JSON object like this one, with `"ok"` saying whether it worked.
   run the first commands.
 - [Skills](Skills): what each of the four skills does, what it refuses, and which sibling owns nearby requests.
 - [Commands](Commands): every `aw.py` command and option, with real output.
-- [How images are judged](How-Images-Are-Judged): both orders, ties, the ranking, `close_to_next`, and what the
-  numbers from `stats` and `pixel` mean and do not mean.
+- [Light, colour and composition](Light-Colour-and-Composition): `light`, `gamut`, `accents`, `depth` and `comp`,
+  their flags, and the damage kinds that test them.
+- [How images are judged](How-Images-Are-Judged): both orders, ties, the ranking, `close_to_next`, cycles, the
+  rubric, and what the numbers from `stats` and `pixel` mean and do not mean.
 - [Verdict contract](Verdict-Contract): the `artwright/verdict.json` file a calling plugin reads, and what
   `verdict validate` checks.
 - [Errors and edge cases](Errors-and-Edge-Cases): every error message, odd inputs, and the known issues.
 - [Recipes](Recipes): calling `aw.py` from Python or a shell, a batch end to end, a caller reading the verdict.
 - [FAQ](FAQ): short answers, with links to the detail.
-- [Development](Development): the checks, the tests, the evals, CI and how a release will be made.
+- [Versions and upgrading](Versions-and-Upgrading): what changed in each version and what to do about it.
+- [Development](Development): the checks, the tests, the evals, CI and how a release is made.
 
 ## About the examples
 
-Every output on these pages was printed by `aw.py` from the `main` branch at commit `997f5b9` (2026-10-22). It ran
+Every output on these pages was printed by `aw.py` 0.3.0, from the `v0.3.0` tag at commit `2c13c08` (2026-10-23),
+the same `aw.py` and `aw_measure.py` that the release zip holds. It ran
 on Linux with Python 3.14.4 and Pillow 13.0.0, against images drawn in code for the run: `dusk.png` and `noon.png`
 (snowy landscapes with a small fox), `sprite.png` (a 16 x 16 sprite drawn at 4x), `sprite_ai.png` (the same sprite
 resampled off its grid), and 128 x 128 sprites in `renders/` and `batch/`. The same commands were also run on

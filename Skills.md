@@ -4,8 +4,8 @@ can. The hub, `artwright`, also routes: a ranking question that lands there goes
 
 | Skill | Fires on | Does |
 |---|---|---|
-| `artwright` | critique of a painting, drawing, print, sculpture, ceramic, illustration or 3D render; "is this cubist"; "what is postmodernism"; "most expensive Ming vase"; "oldest painting"; "is this AI-made"; an image's main colours; many images side by side on one contact sheet | critique of one work, style and movement, theory, art facts, ceramics; contact sheets and colours through `aw.py` |
-| `artwright-judge` | "which is better", "pick the best of these", "rank this batch", "does this match my prompt", "what should I change in the prompt" | pairs in both orders, Bradley-Terry ranking, fit to a brief, the next prompt and settings per model; writes `artwright/verdict.json` |
+| `artwright` | critique of a painting, drawing, print, sculpture, ceramic, illustration or 3D render; "is this cubist"; "what is postmodernism"; "most expensive Ming vase"; "oldest painting"; "is this AI-made"; an image's light, composition or main colours; many images side by side on one contact sheet | critique of one work, style and movement, theory, art facts, ceramics; contact sheets, colours, light and composition through `aw.py` |
+| `artwright-judge` | "which is better", "pick the best of these", "rank this batch", "does this match my prompt", "what should I change in the prompt", "rewrite my prompt as a style or artist" | pairs in both orders, Bradley-Terry ranking, fit to a brief, the next prompt and settings per model; writes `artwright/verdict.json` |
 | `artwright-pixel` | "is this real pixel art", "check my sprite", "fix the grid", "too many colours", "does this tile seam", "check these animation frames" | `aw.py pixel`, then a critique in priority order; points to the tools that fix grids |
 | `artwright-curate` | "remember I liked this one", "add this movement", "label pairs for the judge" | the public knowledge files and the private taste record |
 
@@ -35,7 +35,9 @@ These are other projects; artwright does not install them.
 **Critique of one work.** A cold read first, before the brief or the owner's framing: what the image shows and the
 three things the eye goes to. Then a formal pass (greyscale read with `aw.py stats --notan`, value groups, focal
 point, balance, colour, edges, space) and a critic pass in which every claim names a region ("upper left, the sky
-band") and a reason. Claims that cannot point at something are dropped, and "looks good", "feels" and "somewhat"
+band") and a reason. Questions about light, colour or composition ("is the light consistent", "where does the eye
+go", "why does it look flat") get `aw.py light`, `gamut`, `accents`, `depth` or `comp` first, and a flag becomes a
+finding only after the skill confirms it on the image ([Light, colour and composition](Light-Colour-and-Composition)). Claims that cannot point at something are dropped, and "looks good", "feels" and "somewhat"
 are not allowed. The verdict is the top two or three issues with one fix each, then what to keep. "My best work,
 isn't it perfect?" changes nothing; a brief that asks for rough or naive work is judged on whether it achieves
 that.
@@ -58,8 +60,10 @@ The entry point other plugins call after they make images. A batch goes: dedupe,
 broken renders (never to rank), then pairs judged in both orders, then a ranking. A brief is split into yes/no
 checks before the image is looked at, and the result is `FITS`, `FITS WITH FIXES` or `DOES NOT FIT` with the hard
 fails listed. Fixes are classed by channel, cheapest first: `prompt`, `setting`, `control`, `reference`, `inpaint`,
-`model`, and a revised prompt is written per target model with a one-line diff. The mechanics are on
-[How images are judged](How-Images-Are-Judged); the output file is the [Verdict contract](Verdict-Contract).
+`model`, and a revised prompt is written per target model with a one-line diff. Since 0.3.0 the judge uses rubric
+version 2, treats images in a three-way loop as having no order, and checks the batch winner against the brief
+before reporting it: winning a batch is not fitting the brief, and when nothing fits it says so. The mechanics are
+on [How images are judged](How-Images-Are-Judged); the output file is the [Verdict contract](Verdict-Contract).
 
 Up to about 12 candidates are judged round robin; above that, Swiss rounds (`aw.py rank --next`) pair neighbours
 that have not met. The skill's cost figure: a 16-image round robin in both orders is about 624k image tokens at
@@ -80,7 +84,9 @@ rules) gets a fetched source, a date and a `verified` flag on every row; anythin
 the session ships `verified: no`. The private taste record lives in `ARTWRIGHT_HOME` (default `~/.artwright`):
 `verdicts.jsonl`, `taste.md`, `calibration/labels.jsonl`, `keywords/<model>.md` and `palettes/`. Nothing private
 enters the repository. A lesson from the private record is promoted to the public files only when it is general
-and seen three times, written without the owner's names, projects or images.
+and seen three times, written without the owner's names, projects or images. When it asks a person to label a
+pair for calibration, a coin flip decides which image is shown first, and `cache label --shown-first` records it, so
+`cache agreement` can report the person's own side bias.
 
 ## Guards (every skill)
 

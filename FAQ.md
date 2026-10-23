@@ -76,9 +76,23 @@ was run for this wiki.
 
 ## Is there a release?
 
-Not yet. The manifest says 0.1.0 and no version is tagged; the plugin installs from the repository's default
-branch. A release workflow is in place: a `vX.Y.Z` tag that matches the manifest will publish a zip of the skills
-([Development](Development#releases)).
+Yes. 0.3.0, tagged `v0.3.0` on 2026-10-23, is the first tagged release. Its
+[release page](https://github.com/m4bwav/artwright/releases/tag/v0.3.0) holds `artwright-0.3.0.zip`: the four
+skill folders with the README, LICENSE and SECURITY.md. 0.1.0, 0.1.1 and 0.2.0 were never tagged; their changes ship
+inside 0.3.0 ([Versions and upgrading](Versions-and-Upgrading)).
+
+## Why did my cached verdicts stop matching after the upgrade?
+
+The rubric version is part of the cache key, and 0.3.0 moved the default from 1 to 2, so `cache get` misses on
+verdicts stored under version 1 and the judge judges those images again under the new rubric. Passing
+`--rubric-version 1` reaches the old rows ([Versions and upgrading](Versions-and-Upgrading#from-010-or-011)).
+
+## Does a flag from light or comp mean the image is wrong?
+
+No. A flag such as `glowing_shadows` or `competing_focal` says where to look. The skill opens that region, confirms
+it, and only then writes it as a finding with the region named. The thresholds were set from how often each flag
+fired on 7 museum works and 48 AI stills, with no owner labels, so the repository calls them uncalibrated
+([Light, colour and composition](Light-Colour-and-Composition#what-a-flag-is)).
 
 ## How do I report a problem?
 

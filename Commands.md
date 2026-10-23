@@ -9,7 +9,7 @@ from there.
 - **Usage mistakes are the exception.** A missing required option or a value outside a fixed list is caught by
   Python's argument parser before `aw.py` runs. The usage text goes to stderr, nothing goes to stdout, and the exit
   code is 2. See [Errors and edge cases](Errors-and-Edge-Cases#usage-errors-exit-2-and-no-json).
-- **`--version`** prints the bare version, `0.1.0`, not JSON.
+- **`--version`** prints the bare version, `0.3.0`, not JSON.
 - **A folder** given where images are expected is read one level deep, sorted by name, keeping `.png`, `.jpg`,
   `.jpeg`, `.webp`, `.gif`, `.bmp`, `.tif` and `.tiff`.
 - **Paths come back as you gave them.** Files found by listing a folder are printed with the system's separator,
@@ -30,14 +30,19 @@ prints:
 ```text
 {
  "commands": [
+  "accents",
   "cache",
+  "comp",
   "compare",
   "dedupe",
   "degrade",
+  "depth",
   "doctor",
   "fit",
+  "gamut",
   "hash",
   "info",
+  "light",
   "palette",
   "pixel",
   "rank",
@@ -57,6 +62,11 @@ info IMG...
 fit IMG -o OUT [--long N] [--tokens N] [--crop x,y,w,h] [--cell RxC:i] [--pixel]
 sheet IMG|DIR... -o OUT [--cols N] [--cell PX] [--pixel] [--no-labels]
 stats IMG [--edge N] [--notan DIR]
+light IMG [--edge N] [--box x,y,w,h]
+gamut IMG [--edge N] [--overlay OUT]
+accents IMG [--edge N]
+depth IMG [--edge N] [--depth MAP] [--far-bright]
+comp IMG [--edge N] [--subject x,y,w,h] [--out DIR]
 palette IMG [-k N] [--against PAL]
 pixel IMG|DIR... [--budget N] [--palette PAL] [--scale S] [--tol N] [--tile] [--frames] [--preview OUT] [--zoom N]
 hash IMG|DIR...
@@ -64,11 +74,11 @@ dedupe IMG|DIR... [--threshold N]
 compare prepare A B [--work DIR] [--cell PX]
 compare record PAIR ORDER PICK [--work DIR] [--confidence low|medium|high] [--criteria WORD...] [--judge MODEL]
 rank [--work DIR] [--next N] [--write]
-cache get|put IMG [--model M] [--rubric R] [--rubric-version V] [--prompt-version P] [--verdict JSON]
-cache stats | cache label A B a|b|tie [--note TEXT] | cache agreement [WORK...]
+cache get|put IMG [--model M] [--rubric R] [--rubric-version V] [--prompt-version P] [--temperature T] [--seed N] [--verdict JSON]
+cache stats | cache label A B a|b|tie [--shown-first a|b] [--note TEXT] | cache agreement [WORK...]
 verdict init DIR [IMG...] [--kind pairwise|brief-fit|critique|pixel] [--brief TEXT]
 verdict validate DIR
-degrade IMG -o OUT --kind saturate|crush|crop|jpeg|orphans|mixels|blur [--seed N]
+degrade IMG -o OUT --kind saturate|crush|crop|jpeg|orphans|mixels|blur|warm-shadows|glow-shadows|uniform-sat|midgrey|haze-off|hotspot|tangent [--seed N]
 ```
 
 `--work` defaults to `artwright` in the current folder.
@@ -419,7 +429,25 @@ prints:
    0.006,
    0.369
   ],
-  "groups_estimate": 3
+  "groups_estimate": 3,
+  "middle_share": 0.291,
+  "bimodality": 0.998,
+  "clip_black": 0.0,
+  "clip_white": 0.0,
+  "highlight_tint": {
+   "C": 4.6,
+   "hue": "azure"
+  },
+  "note": "groups_estimate counts tones, not masses: comp counts masses"
+ },
+ "chroma_cells": {
+  "mean": 18.53,
+  "spread": 0.718,
+  "peak_cell": [
+   0.0625,
+   0.5625
+  ],
+  "peak_focal_distance": 0.125
  },
  "rms_contrast": 29.65,
  "colourfulness": {
@@ -433,7 +461,10 @@ prints:
  },
  "temperature": {
   "warm_share": 0.666,
-  "chromatic_share": 0.624
+  "chromatic_share": 0.624,
+  "b_mean": 1.65,
+  "b_sd": 17.36,
+  "note": "warm_share buckets HSV hue (yellow-green counts as warm); judge temperature relatively with light (lights against shadows)"
  },
  "edge_density": 0.041,
  "mirror_symmetry": {
@@ -468,11 +499,16 @@ prints:
 |---|---|
 | `value.mean`, `value.key` | mean luminance 0 to 1; `low` below 0.35, `high` above 0.65, otherwise `middle` |
 | `value.histogram_10` | share of pixels in ten luminance bands, dark to light |
-| `value.groups_estimate` | peaks in a 16-band histogram that hold more than 3% of pixels: a rough count of value groups |
+| `value.groups_estimate` | peaks in a 16-band histogram that hold more than 3% of pixels: a rough count of tones, not of masses (`comp` counts masses) |
+| `value.middle_share` (0.2.0) | share of pixels with CIE L* from 35 to 65, the middle values |
+| `value.bimodality` (0.2.0) | how deep the valley is between the two highest peaks of a smoothed L* histogram (at least 15 L* apart), 0 to 1: high when the values split into a light and a shadow family, 0 with one peak |
+| `value.clip_black`, `value.clip_white` (0.2.0) | share of pixels with L* below 3, or above 97 |
+| `value.highlight_tint` (0.2.0) | chroma `C` and hue name of the mean colour of the brightest 0.5% of pixels: the colour of the light |
+| `chroma_cells` (0.2.0) | the median chroma of each cell of an 8 x 8 grid: their `mean`, `spread` (standard deviation over the mean), the centre of the most saturated cell (`peak_cell`) and its distance from `focal_cell` |
 | `rms_contrast` | standard deviation of CIE L* (0 to 100) |
 | `colourfulness` | Hasler and Süsstrunk's M, named by the nearest anchor of their scale, from `not colourful` to `extremely colourful` |
 | `saturation` | mean HSV saturation; `share_hot` is pixels above 0.8 saturation and 0.8 value |
-| `temperature` | `warm_share` of chromatic pixels with hue below 90 or from 300 degrees; `chromatic_share` of all pixels |
+| `temperature` | `warm_share` of chromatic pixels with hue below 90 or from 300 degrees; `chromatic_share` of all pixels; `b_mean` and `b_sd` (0.2.0), the mean and spread of CIELAB b* (positive is yellow, negative blue) |
 | `edge_density` | share of pixels where the Sobel magnitude of luminance exceeds 0.4 |
 | `mirror_symmetry` | 1 minus the mean luminance difference against the mirrored half, left-right and top-bottom |
 | `balance` | centre of mass of each pixel's distance from mean luminance, 0 to 1 per axis; `imbalance_pct` is 0 when centred |
@@ -480,6 +516,14 @@ prints:
 | `thirds_distance` | distance from `focal_cell` to the nearest thirds intersection; a description only |
 | `fractal_dimension` | box-counting slope of the edge map; `null` when the image is too small for three box sizes |
 | `notan` | with `--notan DIR`: a greyscale image and two- and three-value thumbnails at the measured size |
+
+## light, gamut, accents, depth, comp
+
+Five measures added in 0.2.0: light and shadow families, the gamut's shape, off-hue accents, recession into the
+distance, and composition (value masses, the focal peak, the frame's edges, the horizon, hot spots). Each returns
+numbers, `readings` in words and `flags` that say where to look. They have a page of their own with full output:
+[Light, colour and composition](Light-Colour-and-Composition). They live in `aw_measure.py` beside `aw.py` and run
+through it.
 
 ## palette
 
@@ -1070,7 +1114,10 @@ prints:
  ],
  "games": 1,
  "abstained": [],
- "note": "close_to_next: strengths within 1.5x or never compared directly; do not claim an order there",
+ "cycles": [],
+ "cycle_count": 0,
+ "top_in_cycle": false,
+ "note": "close_to_next: strengths within 1.5x, never compared directly, or inside a cycle (A beat B, B beat C, C beat A); do not claim an order there. top_in_cycle: the winner is close, say so",
  "ok": true
 }
 ```
@@ -1082,6 +1129,9 @@ prints:
 | `close_to_next` | `true` when this row's strength is less than 1.5 times the next row's, or the two never met directly; `null` on the last row |
 | `games` | resolved pairs counted |
 | `abstained` | pairs whose orders disagreed: a person should see them |
+| `cycles` (0.3.0) | up to 20 three-way loops among decided pairs (A beat B, B beat C, C beat A), each with its `files` and their `ranks` |
+| `cycle_count` (0.3.0) | how many loops there are in all |
+| `top_in_cycle` (0.3.0) | `true` when the top row is in a loop: the winner is close, whatever its strength |
 
 `--next N` adds `next_pairs`: up to N pairs, taken down the ranking, of files that have no resolved result
 against each other yet. `--write` copies the ranking and `abstained` into `verdict.json` in the work folder
@@ -1095,10 +1145,10 @@ shown as `/home/you/.artwright`.
 
 | Action | Does |
 |---|---|
-| `cache put IMG --verdict JSON` | appends a row to `verdicts.jsonl`, keyed by the image's SHA-256, `--rubric` (default `artwright-judge`), `--rubric-version` (1), `--model` and `--prompt-version` (1). A `--verdict` that is not JSON is stored as `{"text": ...}` |
+| `cache put IMG --verdict JSON` | appends a row to `verdicts.jsonl`, keyed by the image's SHA-256, `--rubric` (default `artwright-judge`), `--rubric-version` (2 since 0.3.0; 1 before), `--model` and `--prompt-version` (1), then `--temperature` and `--seed` only when given (0.3.0). A `--verdict` that is not JSON is stored as `{"text": ...}` |
 | `cache get IMG` | the newest row with the same key, or `"hit": false` |
 | `cache stats` | rows, labels and the rubrics seen |
-| `cache label A B a\|b\|tie [--note TEXT]` | a person's pick between two images, appended to `calibration/labels.jsonl` |
+| `cache label A B a\|b\|tie [--shown-first a\|b] [--note TEXT]` | a person's pick between two images, appended to `calibration/labels.jsonl`; `--shown-first` (0.3.0) records which image was shown first |
 | `cache agreement [WORK...]` | how consistent the judge is, from work folders and the labels (default `--work`) |
 
 ```sh
@@ -1109,7 +1159,7 @@ prints:
 
 ```text
 {
- "stored": "f152d4d30a807dc9d6b4ed2fe8ad398d2fe16c7e8db4e96c0c3b45505beb5307|artwright-judge|1|claude-opus-5-5|1",
+ "stored": "f152d4d30a807dc9d6b4ed2fe8ad398d2fe16c7e8db4e96c0c3b45505beb5307|artwright-judge|2|claude-opus-5-5|1",
  "store": "/home/you/.artwright/verdicts.jsonl",
  "ok": true
 }
@@ -1124,15 +1174,17 @@ prints (the time masked):
 ```text
 {
  "hit": true,
- "key": "f152d4d30a807dc9d6b4ed2fe8ad398d2fe16c7e8db4e96c0c3b45505beb5307|artwright-judge|1|claude-opus-5-5|1",
+ "key": "f152d4d30a807dc9d6b4ed2fe8ad398d2fe16c7e8db4e96c0c3b45505beb5307|artwright-judge|2|claude-opus-5-5|1",
  "entry": {
-  "key": "f152d4d30a807dc9d6b4ed2fe8ad398d2fe16c7e8db4e96c0c3b45505beb5307|artwright-judge|1|claude-opus-5-5|1",
+  "key": "f152d4d30a807dc9d6b4ed2fe8ad398d2fe16c7e8db4e96c0c3b45505beb5307|artwright-judge|2|claude-opus-5-5|1",
   "sha256": "f152d4d30a807dc9d6b4ed2fe8ad398d2fe16c7e8db4e96c0c3b45505beb5307",
   "file": "batch/fox_03.png",
   "rubric": "artwright-judge",
-  "rubric_version": "1",
+  "rubric_version": "2",
   "model": "claude-opus-5-5",
   "prompt_version": "1",
+  "temperature": null,
+  "seed": null,
   "verdict": {
    "winner": true
   },
@@ -1153,11 +1205,77 @@ prints:
 ```text
 {
  "hit": false,
- "key": "f152d4d30a807dc9d6b4ed2fe8ad398d2fe16c7e8db4e96c0c3b45505beb5307|artwright-judge|1|another-model|1",
+ "key": "f152d4d30a807dc9d6b4ed2fe8ad398d2fe16c7e8db4e96c0c3b45505beb5307|artwright-judge|2|another-model|1",
  "entry": null,
  "ok": true
 }
 ```
+
+A temperature and a seed join the key when given, so a verdict stored with them is found only with them:
+
+```sh
+python aw.py cache put batch/fox_01.png --model claude-opus-5-5 --temperature 0.7 --seed 42 --verdict '{"winner": false}'
+```
+
+prints:
+
+```text
+{
+ "stored": "a281f69710d4b9e2c7c204ee01e0b99def061bf9092bad6f060ed1a77ad60aa2|artwright-judge|2|claude-opus-5-5|1|t=0.7|s=42",
+ "store": "/home/you/.artwright/verdicts.jsonl",
+ "ok": true
+}
+```
+
+```sh
+python aw.py cache get batch/fox_01.png --model claude-opus-5-5
+```
+
+gives a miss:
+
+```text
+{
+ "hit": false,
+ "key": "a281f69710d4b9e2c7c204ee01e0b99def061bf9092bad6f060ed1a77ad60aa2|artwright-judge|2|claude-opus-5-5|1",
+ "entry": null,
+ "ok": true
+}
+```
+
+and the same `get` with `--temperature 0.7 --seed 42` finds the row. A row stored under rubric version 1, as 0.1.0
+to 0.2.0 stored them, is found only with `--rubric-version 1`:
+
+```sh
+python aw.py cache put batch/fox_04.png --model claude-opus-5-5 --rubric-version 1 --verdict '{"winner": false}'
+python aw.py cache get batch/fox_04.png --model claude-opus-5-5 --rubric-version 1
+```
+
+The `get` prints (the time masked):
+
+```text
+{
+ "hit": true,
+ "key": "50a3b0a92ef22cbd28159ab1bd6e70e147072bd5aa9bef871a884e1b012cd6d5|artwright-judge|1|claude-opus-5-5|1",
+ "entry": {
+  "key": "50a3b0a92ef22cbd28159ab1bd6e70e147072bd5aa9bef871a884e1b012cd6d5|artwright-judge|1|claude-opus-5-5|1",
+  "sha256": "50a3b0a92ef22cbd28159ab1bd6e70e147072bd5aa9bef871a884e1b012cd6d5",
+  "file": "batch/fox_04.png",
+  "rubric": "artwright-judge",
+  "rubric_version": "1",
+  "model": "claude-opus-5-5",
+  "prompt_version": "1",
+  "temperature": null,
+  "seed": null,
+  "verdict": {
+   "winner": false
+  },
+  "at": "<time>"
+ },
+ "ok": true
+}
+```
+
+Without `--rubric-version 1` the same `get` misses, with the key ending `|artwright-judge|2|claude-opus-5-5|1`.
 
 ```sh
 python aw.py cache label batch/fox_03.png batch/fox_01.png a --note "warmer light"
@@ -1173,6 +1291,24 @@ gives:
 }
 ```
 
+A label with the side shown first, as the curator skill records it after a coin flip:
+
+```sh
+python aw.py cache label batch/fox_01.png batch/fox_02.png a --shown-first a
+```
+
+gives:
+
+```text
+{
+ "stored": "/home/you/.artwright/calibration/labels.jsonl",
+ "labels": 3,
+ "ok": true
+}
+```
+
+After the three `put` calls above and three labels:
+
 ```sh
 python aw.py cache stats
 ```
@@ -1182,10 +1318,11 @@ prints:
 ```text
 {
  "store": "/home/you/.artwright/verdicts.jsonl",
- "entries": 1,
- "labels": 2,
+ "entries": 3,
+ "labels": 3,
  "rubrics": [
-  "artwright-judge@1"
+  "artwright-judge@1",
+  "artwright-judge@2"
  ],
  "ok": true
 }
@@ -1213,8 +1350,17 @@ Deterministic damage, for making test pairs where one side is known to be worse.
 | `orphans` | stray pixels (at least 8, or one per 400 pixels) in colours sampled from the image |
 | `mixels` | a region a third of the size, downsampled 3x and blown back up |
 | `blur` | a 5 x 5 box blur |
+| `warm-shadows` (0.2.0) | shadows take the lights' colour: no cool fill |
+| `glow-shadows` (0.2.0) | shadow chroma tripled: the glowing-shadow look |
+| `uniform-sat` (0.2.0) | every pixel at the median chroma |
+| `midgrey` (0.2.0) | values pressed toward L* 50 |
+| `haze-off` (0.2.0) | the far third made at least 1.3 times crisper and more saturated |
+| `hotspot` (0.2.0) | a white patch near a border |
+| `tangent` (0.2.0) | a line kissing a border |
 
-`--seed` (default 1) changes the result of `orphans` and `mixels` only; the others are the same for every seed.
+The seven kinds from 0.2.0 exist to test the measures on [Light, colour and composition](Light-Colour-and-Composition#testing-the-flags-with-degrade),
+which shows which of them trip their flag on the test image. `--seed` (default 1) changes the result of `orphans`,
+`mixels`, `hotspot` and `tangent` (which border, and where); the others ignore it.
 
 ```sh
 python aw.py degrade renders/render_01.png -o renders/render_01_copy.png --kind jpeg
