@@ -221,7 +221,7 @@ winner as close, whatever its strength, and the rubric treats the members of a c
 ## The rubric
 
 The judge skill scores every pair, brief check and critique against one rubric, `artwright-judge`, whose version
-is part of the cache key and of `verdict.json`. Version 2 (0.3.0) checks, in this order:
+is part of the cache key and of `verdict.json`. Version 3 (0.5.0) checks, in this order:
 
 1. Brief fit, as yes/no checks split from the brief, with hard fails listed apart. A word that names a look becomes
    the traits that show it: "golden hour" is a low orange sun, blue shadows and light only on the tops of tall
@@ -233,10 +233,14 @@ is part of the cache key and of `verdict.json`. Version 2 (0.3.0) checks, in thi
    artificial or stylised brief may ask for broken daylight rules.
 4. Value and colour.
 5. Rendering integrity, a gate and not a matter of taste; two light directions in one composite fail it.
-6. Style coherence.
-7. Expressive intent.
+6. Mechanism, a gate like integrity, for any image whose subject or brief includes a working machine: the power is
+   traced from its source to the tool and the broken link is named with its region. Skipped for a ruin, a toy, an
+   ornament or a brief that asks for an impossible machine. Over a 3D render, the render shows the working layout.
+7. Style coherence.
+8. Expressive intent.
 
-Version 1 had no separate light-logic criterion and no fixed order for the composition checks. Version 2 also adds
+Version 3 added the mechanism criterion; verdicts cached under version 2 no longer match. Version 1 had no separate
+light-logic criterion and no fixed order for the composition checks. Version 2 also added
 a winner check: a batch winner is the best of what was made, not proof that it fits, so the skill runs the
 brief-fit checks on the top image before reporting it, moves down the ranking when it is `DOES NOT FIT`, and says
 plainly when nothing fits. The full text is
@@ -287,7 +291,7 @@ position bias, the same bias both orders check for in the judge. Recompute whene
 ## The cache
 
 The judge never judges an unchanged file twice with the same rubric: `cache get` before, `cache put` after. The
-key is the image's SHA-256, the rubric id and version (default 2 since 0.3.0), the judge model and the prompt
+key is the image's SHA-256, the rubric id and version (default 3 since 0.5.0, 2 in 0.3.0 and 0.4.x), the judge model and the prompt
 version, plus the temperature and seed when they are given (0.3.0), so changing any of them is a fresh judgement
 (examples on [Commands](Commands#cache)).
 
@@ -319,4 +323,9 @@ questions from pixels alone ([Skills](Skills#guards-every-skill)).
 The skill's rule of thumb: a raw AI "pixel art" image typically shows thousands of colours, a wandering block size
 and about 2% alignment, and needs a grid fixer before any critique. The resampled test sprite on
 [Commands](Commands#pixel) fails four of the five rules. Orphans, jaggies, outline colours and palette match are
-reported but do not decide the pass; the critique weighs them.
+reported but do not decide the pass; the critique weighs them. So are the 0.7.0 craft numbers (banding, corner
+doubles, interior jaggies, pillow shading, `edge_lost_on_bg`, tile repetition): none of them has a pass line yet.
+
+Two rules soften at a stated scale. With `--scale 1` (0.4.1), blend pixels are reported but not failed, since a
+native sprite's one-pixel shading steps are not blends; and runs that touch a fully transparent pixel are left out
+of `transitional_pixels` (0.4.2).

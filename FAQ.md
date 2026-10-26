@@ -76,16 +76,17 @@ was run for this wiki.
 
 ## Is there a release?
 
-Yes. 0.3.0, tagged `v0.3.0` on 2026-10-23, is the first tagged release. Its
-[release page](https://github.com/m4bwav/artwright/releases/tag/v0.3.0) holds `artwright-0.3.0.zip`: the four
-skill folders with the README, LICENSE and SECURITY.md. 0.1.0, 0.1.1 and 0.2.0 were never tagged; their changes ship
-inside 0.3.0 ([Versions and upgrading](Versions-and-Upgrading)).
+Yes. The latest is 0.7.1, tagged `v0.7.1` on 2026-10-26. Its
+[release page](https://github.com/m4bwav/artwright/releases/tag/v0.7.1) holds `artwright-0.7.1.zip`: the four
+skill folders with the README, LICENSE and SECURITY.md. 0.3.0, 0.4.0, 0.4.2 and 0.7.0 have releases too; the
+versions in between were never tagged and ship inside the next release ([Versions and upgrading](Versions-and-Upgrading)).
 
 ## Why did my cached verdicts stop matching after the upgrade?
 
-The rubric version is part of the cache key, and 0.3.0 moved the default from 1 to 2, so `cache get` misses on
-verdicts stored under version 1 and the judge judges those images again under the new rubric. Passing
-`--rubric-version 1` reaches the old rows ([Versions and upgrading](Versions-and-Upgrading#from-010-or-011)).
+The rubric version is part of the cache key. 0.3.0 moved the default from 1 to 2 and 0.5.0 from 2 to 3, so
+`cache get` misses on verdicts stored under an older version and the judge judges those images again under the
+new rubric. Passing `--rubric-version 2` (or `1`) reaches the old rows
+([Versions and upgrading](Versions-and-Upgrading#from-030-040-or-042)).
 
 ## Does a flag from light or comp mean the image is wrong?
 
@@ -93,6 +94,20 @@ No. A flag such as `glowing_shadows` or `competing_focal` says where to look. Th
 it, and only then writes it as a finding with the region named. The thresholds were set from how often each flag
 fired on 7 museum works and 48 AI stills, with no owner labels, so the repository calls them uncalibrated
 ([Light, colour and composition](Light-Colour-and-Composition#what-a-flag-is)).
+
+## Does pixel fail my sprite for banding or pillow shading?
+
+No. The 0.7.0 craft numbers (`banding`, `corner_doubles`, `jaggies_interior`, `pillow`, `edge_lost_on_bg` and the
+tile repetition fields) are reported and never change `clean_pixel_art`. None of them has a pass line yet: the
+repository will not set one until there is evidence for it (LEARNINGS L-019). Read them as where to look; even the
+clean test sprite reports banding ([Commands](Commands#craft-numbers-070-reported-never-failed)).
+
+## Can artwright check a painting I made over a 3D render?
+
+Yes, since 0.4.0: `aw.py geomgate` compares the painting with the render's wheel rims, spokes, parts and contacts,
+given a render folder with `beauty.png`, `id.png` and `sprite.json`. `aw.py sprite` checks a painted game sprite
+against the set it joins, and `aw.py setfit` (0.5.0) one illustration against its series
+([Commands](Commands#geomgate)).
 
 ## How do I report a problem?
 

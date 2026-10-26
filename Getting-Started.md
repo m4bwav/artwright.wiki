@@ -23,7 +23,7 @@ commands.
 /plugin install artwright@artwright
 ```
 
-These two commands were not run for this wiki. What was run: loading the plugin from a clone of the `v0.3.0` tag
+These two commands were not run for this wiki. What was run: loading the plugin from a clone of the `v0.7.1` tag
 with `--plugin-dir`, which also works for trying it without installing anything.
 
 ```sh
@@ -31,7 +31,7 @@ git clone https://github.com/m4bwav/artwright
 claude --plugin-dir ./artwright plugin details artwright
 ```
 
-The inventory part of what Claude Code 2.1.281 printed for 0.3.0:
+The inventory part of what Claude Code 2.1.281 printed for 0.7.1:
 
 ```text
 Component inventory
@@ -46,10 +46,10 @@ Projected token cost
 
 Per-component (rounded)
   component         always-on  on-invoke
-  artwright              ~230      ~2.9k
+  artwright              ~230      ~3.4k
   artwright-curate       ~210      ~1.6k
-  artwright-judge        ~250      ~2.7k
-  artwright-pixel        ~250      ~1.8k
+  artwright-judge        ~250      ~2.9k
+  artwright-pixel        ~250      ~2.2k
 ```
 
 The always-on cost is the four skill descriptions; the rest loads only when a skill fires.
@@ -57,9 +57,9 @@ The always-on cost is the four skill descriptions; the rest loads only when a sk
 ## Install in other agents
 
 Link or copy each folder under `skills/` into your agent's skills folder: `~/.claude/skills`, `~/.agents/skills`,
-`~/.copilot/skills` or `.cursor/skills`. The folders come from a clone or from `artwright-0.3.0.zip` on the
-[release page](https://github.com/m4bwav/artwright/releases/tag/v0.3.0), which holds the same `aw.py` and
-`aw_measure.py` these pages were checked with (same SHA-256). Install all four together. The three sibling skills
+`~/.copilot/skills` or `.cursor/skills`. The folders come from a clone or from `artwright-0.7.1.zip` on the
+[release page](https://github.com/m4bwav/artwright/releases/tag/v0.7.1), which holds the same `aw.py`,
+`aw_measure.py` and `aw_geom.py` these pages were checked with (same SHA-256). Install all four together. The three sibling skills
 run the hub's script by the relative path `../artwright/scripts/aw.py`, so they need the `artwright` folder beside
 them. This route was not run for this wiki.
 
@@ -75,9 +75,10 @@ The script is `skills/artwright/scripts/aw.py` inside the plugin. The skills tel
 path from your folder, so the files it writes land in your folder, not the plugin's. On this wiki, `python aw.py`
 stands for `python <the plugin>/skills/artwright/scripts/aw.py`.
 
-Since 0.2.0 the light, colour and composition measures live in a second file, `aw_measure.py`, which `aw.py` imports
-from its own folder. Keep the two together: an `aw.py` copied on its own fails on every command, even `--version`,
-with `ModuleNotFoundError: No module named 'aw_measure'` on stderr.
+Since 0.2.0 the light, colour and composition measures live in a second file, `aw_measure.py`, and since 0.4.0
+the render, sprite and series gates (`geomgate`, `sprite`, `setfit`) live in a third, `aw_geom.py`. `aw.py` imports
+both from its own folder. Keep the three together: an `aw.py` copied on its own fails on every command, even
+`--version`, with `ModuleNotFoundError: No module named 'aw_measure'` on stderr.
 
 ## Check what works on your machine
 
@@ -89,7 +90,7 @@ With Pillow installed, on Linux, this prints:
 
 ```text
 {
- "artwright": "0.3.0",
+ "artwright": "0.7.1",
  "python": "3.14.4",
  "python_ok": true,
  "pillow": "13.0.0",
@@ -108,7 +109,7 @@ Without Pillow and without ffmpeg, `decode` shrinks to PNG and a note says how t
 
 ```text
 {
- "artwright": "0.3.0",
+ "artwright": "0.7.1",
  "python": "3.14.4",
  "python_ok": true,
  "pillow": null,

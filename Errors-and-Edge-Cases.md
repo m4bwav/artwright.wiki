@@ -1,5 +1,7 @@
-Every error `aw.py` prints and the inputs that behave unexpectedly, in 0.3.0 (the `v0.3.0` tag, commit `2c13c08`).
-No known issues are open; the one fixed since 0.1.0 is on [Versions and upgrading](Versions-and-Upgrading#a-tie-in-both-orders).
+Every error `aw.py` prints and the inputs that behave unexpectedly, in 0.7.1 (the `v0.7.1` tag, commit `5d0a14e`).
+One known issue is open: the JPEG guard in `pixel` does not fire when ffmpeg decodes the JPEG
+([below](#jpeg-blocks-through-ffmpeg)). The one fixed since 0.1.0 is on
+[Versions and upgrading](Versions-and-Upgrading#a-tie-in-both-orders).
 
 ## Error messages
 
@@ -25,6 +27,11 @@ A failure `aw.py` catches prints `{"ok": false, "error": "..."}` and exits 1. Ea
 | `light grey.png` (one flat grey) | `one value family only: nothing to compare` |
 | `depth dusk.png --depth missing.png` | `no such file: missing.png` |
 | `info photo.jpg` with no Pillow and no ffmpeg | `cannot decode .jpg: install Pillow (pip install pillow) or ffmpeg` (inside the item) |
+| `geomgate mill mill_painted.png --part gear` | `no ring 'gear' in sprite.json (rings: wheel)` |
+| `geomgate houses mill_painted.png` (a folder with no `sprite.json`) | `no sprite.json in houses (contract: references/sprite-json.md)` |
+| `sprite two/house1.png --refs two` (two files, one of them the candidate) | `need at least two reference sprites (a candidate is never its own reference)` |
+| `setfit screen_new.png --refs series/screen1.png` | `need at least two reference images (a candidate is never its own reference)` |
+| `setfit screen_new.png --refs series --treat "python darken.py {in}"` | `--treat needs {in} and {out} in the command, e.g. "python treat.py {in} {out}"` |
 
 One of them in full:
 
@@ -96,19 +103,20 @@ gives, on stderr:
 
 ```text
 usage: aw.py degrade [-h] -o OUT
-                     --kind {saturate,crush,crop,jpeg,orphans,mixels,blur,warm-shadows,glow-shadows,uniform-sat,midgrey,haze-off,hotspot,tangent}
-                     [--seed SEED]
+                     --kind {saturate,crush,crop,jpeg,orphans,mixels,blur,warm-shadows,glow-shadows,uniform-sat,midgrey,haze-off,hotspot,tangent,noise,band,alias,banding,pillow}
+                     [--seed SEED] [--amount AMOUNT]
                      image
-aw.py degrade: error: argument --kind: invalid choice: 'sharpen' (choose from saturate, crush, crop, jpeg, orphans, mixels, blur, warm-shadows, glow-shadows, uniform-sat, midgrey, haze-off, hotspot, tangent)
+aw.py degrade: error: argument --kind: invalid choice: 'sharpen' (choose from saturate, crush, crop, jpeg, orphans, mixels, blur, warm-shadows, glow-shadows, uniform-sat, midgrey, haze-off, hotspot, tangent, noise, band, alias, banding, pillow)
 ```
 
 The wording of these lines comes from Python: on Python 3.9 the choices are quoted (`'saturate', 'crush', ...`)
 and the usage wraps differently.
 
-## aw.py without aw_measure.py
+## aw.py without aw_measure.py or aw_geom.py
 
-Since 0.2.0, `aw.py` imports `aw_measure.py` from its own folder when it starts. A copy of `aw.py` on its own fails
-before any command runs, `--version` included, with a Python traceback on stderr and exit 1:
+`aw.py` imports `aw_measure.py` (since 0.2.0) and `aw_geom.py` (since 0.4.0) from its own folder when it starts. A
+copy of `aw.py` on its own fails before any command runs, `--version` included, with a Python traceback on stderr
+and exit 1:
 
 ```sh
 mkdir -p lone && cp aw.py lone/
@@ -119,6 +127,20 @@ prints:
 
 ```text
 ModuleNotFoundError: No module named 'aw_measure'
+exit 1
+```
+
+With `aw_measure.py` beside it but no `aw_geom.py`, the last line names the other file:
+
+```sh
+mkdir -p pair && cp aw.py aw_measure.py pair/
+python pair/aw.py --version 2>&1 | tail -n 1; echo "exit ${PIPESTATUS[0]}"
+```
+
+prints:
+
+```text
+ModuleNotFoundError: No module named 'aw_geom'
 exit 1
 ```
 
@@ -298,6 +320,74 @@ prints:
 `#140c1c` and `#854c30` each appear twice. Add the shares of equal `hex` values, or ask for `-k` no larger than the
 colour count (`info` gives `unique_colours`, which counts transparent pixels as a colour).
 
+## JPEG blocks through ffmpeg
+
+Since 0.6.0, `pixel` does not take a JPEG's 8 px block edges for a 2 or 4 px pixel grid: when at least 0.8 of the
+colour steps sit on the 8 px lattice, it reports scale 1 with a note. A smooth JPEG (random colours, enlarged,
+blurred, saved at quality 55), with Pillow:
+
+```sh
+python aw.py pixel smooth.jpg
+```
+
+The `grid` part of what it prints:
+
+```text
+   "grid": {
+    "scale": 1,
+    "offset": [
+     0,
+     0
+    ],
+    "lattice_alignment": 100.0,
+    "note": "JPEG: the 2 px lattice is the 8 px block edges, not a pixel grid; pass --scale if it is real"
+   },
+```
+
+The same file on Windows with Python 3.9 and no Pillow, decoded through ffmpeg 9.0.1, read as scale 2 with a
+native size of 384 x 384, `uniform_blocks` 5.0 and 146005 orphans: the guard did not fire. Measured on that
+decode, the share of steps on the 8 px lattice was 0.665 (0.952 through Pillow), under the 0.8 the guard needs.
+Without Pillow, give `--scale 1` for a photo or install Pillow. Not fixed in 0.7.1, whose JPEG change (below) is in the grid reading, not in this guard.
+
+## A small grid in a high-quality JPEG
+
+Up to 0.7.0, scale 2 and scale 3 palette art saved as a quality 90 JPEG read as scale 1: the ringing beside each
+edge scattered colour steps off the lattice. Since 0.7.1, on a JPEG, `pixel` also reads the grid counting a step
+only where it peaks along its row or column. It uses that reading only when it finds a scale under 8 and the steps
+on that lattice are at least 1.6 times the size of those off it, and then reports the ratio as
+`grid.lattice_contrast` (CHANGELOG C-20261026-1). A 64 x 64 palette sprite with 30% random pixels, enlarged 2x and
+saved at quality 90:
+
+```sh
+python aw.py pixel pal_s2_q90.jpg
+```
+
+The `grid` and `native_size` part of what it prints:
+
+```text
+   "grid": {
+    "scale": 2,
+    "offset": [
+     0,
+     0
+    ],
+    "lattice_alignment": 97.4,
+    "alignment_x": 97.4,
+    "alignment_y": 97.9,
+    "lattice_contrast": 4.32
+   },
+   "native_size": [
+    64,
+    64
+   ],
+   "uniform_blocks": 0.0,
+```
+
+The grid is found, but the file still fails the pass rule: `clean_pixel_art` is `false` with off-grid pixels, no
+uniform blocks, 21.19% blend pixels and 3895 colours, because the JPEG changed the colours inside each block. The
+smooth JPEG above still reads as scale 1 with Pillow. On the ffmpeg route (Windows, Python 3.9, no Pillow) the same
+sprite read as scale 2 too, from the plain reading (lattice alignment 86.7, no `lattice_contrast`).
+
 ## Paths and platforms
 
 - On Windows, files found by listing a folder print with backslashes (`"renders\\render_01.png"` in the JSON),
@@ -307,7 +397,14 @@ colour count (`info` gives `unique_colours`, which counts transparent pixels as 
   different bytes, SHA-256 and pair ids on two machines. In the Windows run, `dusk.png` was 16318 bytes; on Linux
   it was 16342.
 - Decoders differ. The test JPEG had 6381 unique colours through Pillow 13.0.0 and 6566 through ffmpeg on Windows.
-  PNG decoding gave the same numbers with and without Pillow.
+- Since 0.6.0 the measuring copy is reduced by Pillow's box filter when Pillow is there and by 2x2 halving when it
+  is not, so `stats`, `light`, `gamut`, `accents`, `depth`, `comp` and `geomgate` give slightly different numbers
+  without Pillow, on the same PNG: `stats` value mean 0.561 against 0.56 for `dusk.png`, `geomgate` region scores
+  0.78 against 0.74 for the wheel. One flag changed in these runs: on the tangent test image (`dusk_tangent.png`)
+  the focal margin was 0.015 with Pillow, so `competing_focal` fired, and 0.042 without, so it did not. A flag
+  near its threshold can flip with the decoder. The pages show the Pillow run.
+- On Windows with Python 3.9, a tile measure that rounds to zero from below printed as `-0.0`
+  (`"gradient_tb": -0.0` for `tile_ramp.png`), where Linux printed `0.0`.
 - Without Pillow and ffmpeg only PNG is read; every other format fails per file with the message above.
 
 ## Things that are not errors

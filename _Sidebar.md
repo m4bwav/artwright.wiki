@@ -15,7 +15,7 @@ Using it
 The releases
 
 - [Versions and upgrading](Versions-and-Upgrading)
-- [0.3.0 release](https://github.com/m4bwav/artwright/releases/tag/v0.3.0)
+- [0.7.1 release](https://github.com/m4bwav/artwright/releases/tag/v0.7.1)
 
 Contributing
 

@@ -6,7 +6,9 @@ The code lives in `aw_measure.py`, beside `aw.py`, and runs through it: `python 
 
 Every example below ran on `dusk.png` or `noon.png`, the 2000 x 1200 snowy landscapes described on [Home](Home):
 a sky gradient, a sun disc on the left, two mountain bands, snow, and a small orange fox at about (0.62, 0.78). Like
-`stats`, each command measures a copy shrunk to a 256 px long edge (`--edge N` changes that).
+`stats`, each command measures a copy shrunk to a 256 px long edge (`--edge N` changes that). Since 0.6.0 that copy
+averages every source pixel (Pillow's box filter, or 2x2 halving without Pillow), so fine stripes no longer read as
+texture; the numbers without Pillow differ slightly ([Errors and edge cases](Errors-and-Edge-Cases#paths-and-platforms)).
 
 ## What a flag is
 
@@ -36,8 +38,9 @@ of the AI stills each flag fired on is in brackets.
 | `horizon_split` (comp) | a horizontal edge crossing 60% of the width sits between 45% and 55% of the height (6%) | the frame is cut in half |
 | `horizon_through_head` (comp) | that line crosses the top quarter of `--subject` | the horizon runs through the head |
 | `blocked_entrance` (comp) | one horizontal edge crosses over 85% of the width in the bottom 12% (4%) | a bar across the way in |
-| `uniform_sharpness` (comp) | the sharpest cell's Laplacian variance under 3 times the median cell's (6%) | everything equally in focus |
+| `uniform_sharpness` (comp) | the sharpest cell's Laplacian variance under 3 times the median cell's, after grain's floor (20 times the noise variance) comes off every cell (6%; 3 of 60 AI stills before and after the floor, 0.6.0) | everything equally in focus; grain alone no longer fires it |
 | `hot_spot_near_border` (comp) | a region of 0.05% to 1%, at least 12 L* and 2.5 local SD above its surroundings, within 10% of a border and outside `--subject` (17%) | a bright spot at the edge pulls the eye out |
+| `busy_text_band` (comp, 0.5.0) | a `--text-band` has `edge_pull` or `contrast_pull` of 1.0 or more: as busy as the frame or busier (3 of 10 top and bottom 15% bands on one five-screen game series) | the text will fight the picture there |
 | `weak_figure_ground` (comp) | under 10 L* between `--subject` and a ring around it | the subject does not separate |
 
 Boxes (`light --box`, `comp --subject`) are `x,y,w,h` as fractions of the width and height, from the top left.
@@ -56,8 +59,13 @@ prints:
 ```text
 {
  "file": "dusk.png",
+ "alpha": {
+  "transparent_share": 0.0,
+  "excluded": false
+ },
  "proxy": "global (one surface with --box is more trustworthy)",
  "threshold_L": 63.0,
+ "separation": 0.87,
  "lights": {
   "share": 0.377,
   "L_median": 91.8,
@@ -70,20 +78,20 @@ prints:
   "share": 0.616,
   "L_median": 33.7,
   "a_mean": 19.05,
-  "b_mean": 5.22,
+  "b_mean": 5.38,
   "C_median": 23.58,
   "hue": "pink"
  },
  "value_gap": 58.1,
  "value_gap_steps": 5.8,
- "temp_shift_b": -8.91,
+ "temp_shift_b": -9.07,
  "tint_shift_a": -19.37,
  "chroma_ratio": 5.11,
  "flags": [
   "glowing_shadows"
  ],
  "readings": [
-  "lights cooler than shadows by 8.9 b*",
+  "lights cooler than shadows by 9.1 b*",
   "value gap 5.8 steps of ten",
   "shadows more saturated than lights: the glowing-shadow look"
  ],
@@ -95,6 +103,7 @@ prints:
 | Field | Meaning |
 |---|---|
 | `threshold_L` | the L* that splits lights from shadows |
+| `separation` | (0.6.0) Otsu's between-class share of the L* variance, 0 to 1: how cleanly the picture splits into two value families. Under 0.5 a reading says it is one family more than two and the light and shadow numbers are weak. `dusk.png` gives 0.87; the 16 x 16 colour gradient drawn at 4x gives 0.742 |
 | `lights`, `shadows` | each family's share of pixels, median L*, mean a* and b*, median chroma, and hue name (`neutral` when its mean colour is within 3 of grey) |
 | `value_gap`, `value_gap_steps` | the difference of the two median L* values, and the same in steps of ten |
 | `temp_shift_b` | lights' b* minus shadows' b*: negative when the lights are cooler (bluer) than the shadows |
@@ -114,28 +123,33 @@ prints:
 ```text
 {
  "file": "dusk.png",
+ "alpha": {
+  "transparent_share": 0.0,
+  "excluded": false
+ },
  "proxy": "box",
- "threshold_L": 70.1,
+ "threshold_L": 72.2,
+ "separation": 0.969,
  "lights": {
-  "share": 0.965,
+  "share": 0.966,
   "L_median": 91.8,
-  "a_mean": -0.51,
-  "b_mean": -4.57,
+  "a_mean": -0.5,
+  "b_mean": -4.56,
   "C_median": 4.61,
   "hue": "azure"
  },
  "shadows": {
-  "share": 0.035,
+  "share": 0.034,
   "L_median": 57.0,
-  "a_mean": 20.77,
+  "a_mean": 20.81,
   "b_mean": 19.66,
   "C_median": 25.7,
   "hue": "red"
  },
  "value_gap": 34.8,
  "value_gap_steps": 3.5,
- "temp_shift_b": -24.23,
- "tint_shift_a": -21.28,
+ "temp_shift_b": -24.22,
+ "tint_shift_a": -21.31,
  "chroma_ratio": 5.57,
  "flags": [
   "glowing_shadows"
@@ -150,7 +164,7 @@ prints:
 }
 ```
 
-The shadow family in the box (3.5% of it) is mostly the fox, with the foot of the mountains along the box's top
+The shadow family in the box (3.4% of it) is mostly the fox, with the foot of the mountains along the box's top
 edge, so `glowing_shadows` here points at the fox's orange against white snow, not at a shadow. That is the kind of check a flag asks for before it becomes a finding.
 
 ## gamut
@@ -166,18 +180,22 @@ prints:
 ```text
 {
  "file": "dusk.png",
+ "alpha": {
+  "transparent_share": 0.0,
+  "excluded": false
+ },
  "cast": {
   "a": 11.71,
-  "b": 1.65,
-  "C": 11.83,
+  "b": 1.75,
+  "C": 11.84,
   "hue": "pink"
  },
  "chromatic_share": 0.63,
  "shape": "analogous",
  "hue_sectors": 5,
  "sectors": [
-  0.11,
-  0.55,
+  0.121,
+  0.541,
   0.015,
   0.0,
   0.0,
@@ -185,9 +203,9 @@ prints:
   0.0,
   0.0,
   0.0,
-  0.143,
+  0.142,
   0.133,
-  0.05
+  0.048
  ],
  "area_fraction": 0.057,
  "chroma_median": 23.7,
@@ -234,25 +252,29 @@ prints:
 ```text
 {
  "file": "noon.png",
+ "alpha": {
+  "transparent_share": 0.0,
+  "excluded": false
+ },
  "focal_cell": [
   0.188,
   0.562
  ],
  "accents": [
   {
-   "share": 0.0063,
+   "share": 0.0062,
    "hue": "orange",
    "centre": [
-    0.619,
+    0.618,
     0.777
    ],
-   "focal_distance": 0.482
+   "focal_distance": 0.481
   }
  ],
  "note": "flags are uncalibrated heuristics (references/cli.md): confirm each by looking before writing it down",
  "dominant_hue": "azure",
  "dominance": 0.926,
- "accent_share": 0.0063,
+ "accent_share": 0.0062,
  "flags": [
   "competing_accent"
  ],
@@ -283,29 +305,33 @@ prints:
 ```text
 {
  "file": "dusk.png",
+ "alpha": {
+  "transparent_share": 0.0,
+  "excluded": false
+ },
  "proxy": "bands (weak: assumes distance rises up the frame, as in a landscape; pass --depth)",
  "near": {
-  "contrast": 5.66,
+  "contrast": 5.65,
   "dark_p5": 91.8,
   "C_median": 4.61,
   "b_mean": -3.51
  },
  "middle": {
-  "contrast": 20.65,
+  "contrast": 20.62,
   "dark_p5": 17.3,
-  "C_median": 32.45,
-  "b_mean": 14.32
+  "C_median": 32.67,
+  "b_mean": 14.44
  },
  "far": {
   "contrast": 8.07,
-  "dark_p5": 14.5,
-  "C_median": 20.36,
-  "b_mean": -5.76
+  "dark_p5": 14.6,
+  "C_median": 20.59,
+  "b_mean": -5.59
  },
  "flags": [],
  "readings": [
   "contrast near 5.7, middle 20.6, far 8.1",
-  "chroma near 4.6, middle 32.5, far 20.4",
+  "chroma near 4.6, middle 32.7, far 20.6",
   "darks get darker into the distance"
  ],
  "note": "flags are uncalibrated heuristics (references/cli.md): confirm each by looking before writing it down",
@@ -317,7 +343,7 @@ Without a depth map the bands are the bottom, middle and top thirds of the frame
 the picture, as in a landscape; the `proxy` line calls that weak. `--depth MAP` takes a depth image in the Depth
 Anything convention (bright is near); `--far-bright` reads a map where bright is far, such as Blender's Mist pass.
 With a vertical gradient drawn as the map for `dusk.png`, the `proxy` became `"depth map (bright = near)"` and the
-numbers moved slightly (middle contrast 21.12 instead of 20.65).
+numbers moved slightly (middle contrast 21.09 instead of 20.62).
 
 The near band here is snow, so its contrast is low; the far band (sky) has less contrast and chroma than the middle
 band (mountains and sunset), so `no_recession` stays quiet.
@@ -343,6 +369,10 @@ prints:
   154
  ],
  "margin_trimmed": null,
+ "alpha": {
+  "transparent_share": 0.0,
+  "excluded": false
+ },
  "masses": {
   "3": {
    "centres_L": [
@@ -353,22 +383,22 @@ prints:
    "shares": [
     0.35,
     0.283,
-    0.366
+    0.367
    ],
    "masses_over_1pct": 4,
-   "largest3_share": 0.927,
+   "largest3_share": 0.928,
    "map": "masses/masses3.png"
   },
   "4": {
    "centres_L": [
-    21.6,
-    38.0,
-    52.3,
+    21.7,
+    38.1,
+    52.4,
     91.6
    ],
    "shares": [
     0.265,
-    0.195,
+    0.194,
     0.174,
     0.366
    ],
@@ -386,7 +416,7 @@ prints:
    0.15625,
    0.59375
   ],
-  "margin": 0.054
+  "margin": 0.052
  },
  "border_pull": {
   "zones": {
@@ -400,7 +430,7 @@ prints:
    ],
    "left": [
     0.56,
-    1.12
+    1.13
    ],
    "right": [
     0.89,
@@ -443,6 +473,8 @@ prints:
    0.5625
   ],
   "ratio_to_median": 999,
+  "noise_sigma": 0.0,
+  "noise_floor": 0.0,
   "focal_distance": 0.099
  },
  "hot_spots": {
@@ -450,8 +482,8 @@ prints:
   "items": []
  },
  "figure_ground": {
-  "delta_L": -30.5,
-  "delta_E": 34.6,
+  "delta_L": -30.7,
+  "delta_E": 34.8,
   "background_brighter": true
  },
  "flags": [
@@ -480,22 +512,107 @@ fox, so `focal_off_subject` fires, and the rubric makes the judge answer it: eit
 image loses for it. `ratio_to_median` hits its cap because the median cell, flat sky or snow, has almost no fine
 detail.
 
+## Text bands
+
+Since 0.5.0, `comp --text-band x,y,w,h` (repeatable, on the untrimmed frame) says how busy the place where a title
+or a caption will sit is. `edge_pull` is the band's mean Sobel edge strength on L* over the frame's, and
+`contrast_pull` its L* standard deviation over the frame's; either at 1.0 or more marks the band `busy` and adds
+`busy_text_band`. The test picture `title.png` (160 x 96) has a flat sky in its top 14% and dense black and white
+speckle in its bottom 14%:
+
+```sh
+python aw.py comp title.png --text-band 0,0,1,0.14 --text-band 0,0.86,1,0.14
+```
+
+The end of what it prints:
+
+```text
+ "text_bands": [
+  {
+   "band": "0,0,1,0.14",
+   "edge_pull": 0.0,
+   "contrast_pull": 0.0,
+   "mean_L": 72.4,
+   "busy": false
+  },
+  {
+   "band": "0,0.86,1,0.14",
+   "edge_pull": 4.32,
+   "contrast_pull": 2.36,
+   "mean_L": 49.4,
+   "busy": true
+  }
+ ],
+ "flags": [
+  "fragmented",
+  "edge_pull",
+  "busy_text_band"
+ ],
+```
+
+Without `--text-band` the output has no `text_bands` key. The 1.0 threshold was set on one five-screen game series
+(cli.md); it is not calibrated beyond that.
+
+## Grain and the noise floor
+
+Since 0.6.0, `stats` reports `noise`: the standard deviation of grain in L* units, from the flattest tenth of a
+16 x 16 grid of the measuring copy (Immerkaer's estimator), read as `clean` under 1, `fine grain` under 3, otherwise
+`noisy`. `comp` takes the same estimate (`noise_sigma`) and removes a floor of 20 times its variance from each
+cell's sharpness before it decides `uniform_sharpness`, so grain alone no longer fires that flag.
+
+The estimate is made on the 256 px copy, so it depends on the image's size. The same Gaussian grain (`degrade
+--kind noise --amount 16`) added to `dusk.png` at 2000 x 1200 reads as clean, because the reduction averages it away:
+
+```sh
+python aw.py degrade dusk.png -o dusk_noise.png --kind noise --amount 16
+python aw.py stats dusk_noise.png
+```
+
+The `noise` part of what `stats` prints:
+
+```text
+ "noise": {
+  "sigma_L": 0.5,
+  "reading": "clean",
+  "proxy": "flattest tenth of 16x16 cells",
+  "note": "grain, not texture: SD in L* units"
+ },
+```
+
+Added to a 256 px copy of the same picture, it reads as noise:
+
+```sh
+python aw.py fit dusk.png -o dusk_256.png --long 256
+python aw.py degrade dusk_256.png -o dusk_256_noise.png --kind noise --amount 16
+python aw.py stats dusk_256_noise.png
+```
+
+```text
+ "noise": {
+  "sigma_L": 3.93,
+  "reading": "noisy",
+```
+
+`comp dusk_256_noise.png` then gave `noise_sigma` 3.93, `noise_floor` 0.03089 and a sharpness ratio of 5.18, with
+no flags. The repository's cli.md does not say that the estimate is taken at 256 px; read `noise` as grain at the
+scale the measures see, not at full size.
+
 ## Testing the flags with degrade
 
-`aw.py degrade` has seven kinds, added with the measures, that damage an image in a known way so a flag can be
+`aw.py degrade` has seven kinds, added with the measures in 0.2.0, that damage an image in a known way so a flag can be
 checked against a known answer ([Commands](Commands#degrade) lists them). On a real image each is built to trip its
 measure. On the drawn `dusk.png` some did and some did not:
 
 | Kind | Measured with | Result on `dusk.png` |
 |---|---|---|
-| `glow-shadows` | `light` | `glowing_shadows`, shadow chroma 69.87 against 23.58 before, `chroma_ratio` 15.16 |
-| `tangent` | `comp` | `frame_tangent` (`"bottom": 0.5`) and `edge_pull` (bottom band edges 4.9 times the mean) |
-| `hotspot --seed 2` | `comp --subject ...` | `hot_spot_near_border`, one spot of 0.09% at (0.178, 0.055) |
+| `glow-shadows` | `light` | `glowing_shadows`, shadow chroma 69.38 against 23.58 before, `chroma_ratio` 15.05 |
+| `tangent` | `comp` | `frame_tangent` (`"bottom": 0.5`) and `edge_pull` (bottom band edges 5.54 times the mean); `competing_focal` fired too, with a focal margin of 0.015 (with Pillow; 0.042 and no flag without) |
+| `hotspot --seed 2` | `comp --subject ...` | `hot_spot_near_border`, one spot of 0.09% at (0.177, 0.056) |
 | `hotspot --seed 1`, `3` or `4` | `comp` | no hot spot found: the patch landed where it did not stand out |
-| `warm-shadows` | `light` | shadows took the lights' colour (`temp_shift_b` -0.08, was -8.91), but no flag: `warm_shadows` needs warm lights, and the snow is cool |
-| `haze-off` | `depth` | far contrast 10.49 (was 8.07) and chroma 26.32 (was 20.36), still under the middle band, so no `no_recession` |
-| `midgrey` | `comp` | the three mass centres moved to L* 41.0, 49.1 and 64.5 (were 24.6, 48.1 and 91.6), but the middle mass covers 28%, under the 60% for `mid_dominant` |
-| `uniform-sat` | `gamut` | median chroma 17.9 (was 23.7), no flag; nothing in `gamut` flags flat saturation |
+| `warm-shadows` | `light` | shadows took the lights' colour (`temp_shift_b` -0.12, was -9.07), but no flag: `warm_shadows` needs warm lights, and the snow is cool |
+| `haze-off` | `depth` | far contrast 10.49 (was 8.07) and chroma 26.32 (was 20.59), still under the middle band, so no `no_recession` |
+| `midgrey` | `comp` | the three mass centres moved to L* 41.0, 49.3 and 64.5 (were 24.6, 48.1 and 91.6), but the middle mass covers 28%, under the 60% for `mid_dominant` |
+| `uniform-sat` | `gamut` | median chroma 17.8 (was 23.7), no flag; nothing in `gamut` flags flat saturation |
 
 The glowing-shadow case in full:
 
@@ -509,38 +626,64 @@ The second command prints:
 ```text
 {
  "file": "dusk_glow.png",
+ "alpha": {
+  "transparent_share": 0.0,
+  "excluded": false
+ },
  "proxy": "global (one surface with --box is more trustworthy)",
- "threshold_L": 60.7,
+ "threshold_L": 63.0,
+ "separation": 0.881,
  "lights": {
   "share": 0.377,
   "L_median": 91.8,
-  "a_mean": -0.23,
-  "b_mean": -3.68,
+  "a_mean": -0.27,
+  "b_mean": -3.73,
   "C_median": 4.61,
   "hue": "azure"
  },
  "shadows": {
   "share": 0.616,
-  "L_median": 33.2,
-  "a_mean": 54.52,
-  "b_mean": 7.73,
-  "C_median": 69.87,
+  "L_median": 33.5,
+  "a_mean": 54.56,
+  "b_mean": 7.84,
+  "C_median": 69.38,
   "hue": "pink"
  },
- "value_gap": 58.6,
- "value_gap_steps": 5.9,
- "temp_shift_b": -11.41,
- "tint_shift_a": -54.75,
- "chroma_ratio": 15.16,
+ "value_gap": 58.3,
+ "value_gap_steps": 5.8,
+ "temp_shift_b": -11.57,
+ "tint_shift_a": -54.83,
+ "chroma_ratio": 15.05,
  "flags": [
   "glowing_shadows"
  ],
  "readings": [
-  "lights cooler than shadows by 11.4 b*",
-  "value gap 5.9 steps of ten",
+  "lights cooler than shadows by 11.6 b*",
+  "value gap 5.8 steps of ten",
   "shadows more saturated than lights: the glowing-shadow look"
  ],
  "note": "flags are uncalibrated heuristics (references/cli.md): confirm each by looking before writing it down",
+ "ok": true
+}
+```
+
+Three more kinds came in 0.6.0: `noise` (Gaussian grain, SD `--amount`, default 8), `band` (L* posterised to
+`--amount` levels, default 16: false contours) and `alias` (a nearest-neighbour shrink by 2.7 and back). Each prints
+the same short result as the others:
+
+```sh
+python aw.py degrade dusk.png -o dusk_band.png --kind band --amount 8
+```
+
+```text
+{
+ "out": "dusk_band.png",
+ "kind": "band",
+ "seed": 1,
+ "size": [
+  2000,
+  1200
+ ],
  "ok": true
 }
 ```

@@ -4,14 +4,17 @@ artwright is a plugin of four skills and one command-line script that give an AI
 critiques art, names styles and movements with the traits that prove them, answers art-history and art-market
 questions from sources, checks pixel art, and compares generated images two at a time, in both orders, blind to
 file names. The script, `aw.py`, does the measuring: image sizes and token costs, contact sheets, colour and value
-statistics, light, colour and composition measures, pixel-art checks, pair images, a Bradley-Terry ranking and the
-`verdict.json` file that other plugins read.
+statistics, light, colour and composition measures, pixel-art checks, gates for paintings made over 3D renders,
+painted sprites and illustrations that join a series, pair images, a Bradley-Terry ranking and the `verdict.json`
+file that other plugins read.
 
 It does not generate images, edit them, fix pixel grids, judge video or score brand fidelity. It judges, explains
 and says what to change next.
 
-The current release is 0.3.0, tagged `v0.3.0` on 2026-10-23, the first tagged release
-([Versions and upgrading](Versions-and-Upgrading)). It installs as a Claude Code plugin straight from this
+The current release is 0.7.1, tagged `v0.7.1` on 2026-10-26
+([Versions and upgrading](Versions-and-Upgrading)). Since 0.3.0 it gained `geomgate`, `sprite` and `setfit`,
+lightness-based value numbers, a grain estimate, and pixel-art craft numbers (banding, pillow shading, corner
+doubles, tile repetition) that are reported but have no pass lines yet. It installs as a Claude Code plugin straight from this
 repository, and the skill folders, also in the release's zip, work in other agents that read skills. In Claude
 Code, type these two commands.
 
@@ -77,9 +80,10 @@ prints one JSON object like this one, with `"ok"` saying whether it worked.
 - [Getting started](Getting-Started): install the plugin or the skill folders, check what decodes on your machine,
   run the first commands.
 - [Skills](Skills): what each of the four skills does, what it refuses, and which sibling owns nearby requests.
-- [Commands](Commands): every `aw.py` command and option, with real output.
+- [Commands](Commands): every `aw.py` command and option, with real output, including the render, sprite and
+  series gates and the pixel craft numbers.
 - [Light, colour and composition](Light-Colour-and-Composition): `light`, `gamut`, `accents`, `depth` and `comp`,
-  their flags, and the damage kinds that test them.
+  their flags, text bands, grain, and the damage kinds that test them.
 - [How images are judged](How-Images-Are-Judged): both orders, ties, the ranking, `close_to_next`, cycles, the
   rubric, and what the numbers from `stats` and `pixel` mean and do not mean.
 - [Verdict contract](Verdict-Contract): the `artwright/verdict.json` file a calling plugin reads, and what
@@ -92,11 +96,14 @@ prints one JSON object like this one, with `"ok"` saying whether it worked.
 
 ## About the examples
 
-Every output on these pages was printed by `aw.py` 0.3.0, from the `v0.3.0` tag at commit `2c13c08` (2026-10-23),
-the same `aw.py` and `aw_measure.py` that the release zip holds. It ran
+Every output on these pages was printed by `aw.py` 0.7.1, from the `v0.7.1` tag at commit `5d0a14e` (2026-10-26),
+the same `aw.py`, `aw_measure.py` and `aw_geom.py` that the release zip holds, unless the page names an older
+version. It ran
 on Linux with Python 3.14.4 and Pillow 13.0.0, against images drawn in code for the run: `dusk.png` and `noon.png`
 (snowy landscapes with a small fox), `sprite.png` (a 16 x 16 sprite drawn at 4x), `sprite_ai.png` (the same sprite
-resampled off its grid), and 128 x 128 sprites in `renders/` and `batch/`. The same commands were also run on
+resampled off its grid), 128 x 128 sprites in `renders/` and `batch/`, and, for the gates and the pixel craft
+numbers, a 192 px mill render with painted copies, painted 48 px houses, a five-picture landscape series, a 32 px
+orb and three 16 px tiles. The same commands were also run on
 Linux without Pillow and on Windows with Python 3.9 and no Pillow; where those runs differ, the page says so. File
 hashes and pair ids belong to these drawn images, so yours will differ.
 

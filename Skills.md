@@ -60,9 +60,12 @@ The entry point other plugins call after they make images. A batch goes: dedupe,
 broken renders (never to rank), then pairs judged in both orders, then a ranking. A brief is split into yes/no
 checks before the image is looked at, and the result is `FITS`, `FITS WITH FIXES` or `DOES NOT FIT` with the hard
 fails listed. Fixes are classed by channel, cheapest first: `prompt`, `setting`, `control`, `reference`, `inpaint`,
-`model`, and a revised prompt is written per target model with a one-line diff. Since 0.3.0 the judge uses rubric
-version 2, treats images in a three-way loop as having no order, and checks the batch winner against the brief
-before reporting it: winning a batch is not fitting the brief, and when nothing fits it says so. The mechanics are
+`model`, and a revised prompt is written per target model with a one-line diff. Since 0.3.0 the judge treats
+images in a three-way loop as having no order and checks the batch winner against the brief before reporting it:
+winning a batch is not fitting the brief, and when nothing fits it says so. Since 0.5.0 it uses rubric version 3,
+which adds a mechanism gate for pictures of working machines. Before ranking, candidates painted over 3D renders go
+through `aw.py geomgate` (0.4.0) and candidates that join a series through `aw.py setfit` (0.5.0); one that fails
+is listed with its failing gates or measures and not ranked. The mechanics are
 on [How images are judged](How-Images-Are-Judged); the output file is the [Verdict contract](Verdict-Contract).
 
 Up to about 12 candidates are judged round robin; above that, Swiss rounds (`aw.py rank --next`) pair neighbours
@@ -74,7 +77,10 @@ the default 768 px pair cell.
 Measures first (`aw.py pixel`), then looks at a nearest-neighbour preview, never a smoothed resize, and critiques
 in this order, stopping at the first level that fails badly: read at 1x, silhouette, value, palette roles,
 clusters, outlines, light. Each finding cites the rule it breaks and the pixel coordinates. It reports what is
-wrong and points to fixers; it never rebuilds the sprite. "Clean pixel art" has a definition, given on
+wrong and points to fixers; it never rebuilds the sprite. Since 0.7.0 it also reports the craft numbers (banding,
+corner doubles, interior jaggies, pillow shading, a silhouette lost on the game's grounds), which point at where to
+look and never fail a sprite ([Commands](Commands#craft-numbers-070-reported-never-failed)). A painted game sprite
+is not pixel art: since 0.4.0 the skill checks it with `aw.py sprite` against the sprites it will sit beside. "Clean pixel art" has a definition, given on
 [How images are judged](How-Images-Are-Judged#what-clean-pixel-art-means).
 
 ## artwright-curate

@@ -54,7 +54,7 @@ print `"valid": true`.
 | `artwright` | the contract version, `"1"` |
 | `kind` | `pairwise`, `brief-fit`, `critique` or `pixel` |
 | `brief` | the brief as given |
-| `rubric` | `{"id": "artwright-judge", "version": "2"}` since 0.3.0 (`"1"` before); `verdict init` writes it. The contract version stayed `"1"` |
+| `rubric` | `{"id": "artwright-judge", "version": "3"}` since 0.5.0 (`"2"` in 0.3.0 and 0.4.x, `"1"` before); `verdict init` writes it. The contract version stayed `"1"` |
 | `judge` | `{"model": ..., "prompt_version": "1"}`; `model` is `null` until the skill fills it |
 | `created`, `updated` | local time, ISO 8601 to the second |
 | `status` | `draft` or `final` |
