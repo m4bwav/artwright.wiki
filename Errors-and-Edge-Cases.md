@@ -1,6 +1,6 @@
-Every error `aw.py` prints and the inputs that behave unexpectedly, in 0.7.1 (the `v0.7.1` tag, commit `5d0a14e`).
-One known issue is open: the JPEG guard in `pixel` does not fire when ffmpeg decodes the JPEG
-([below](#jpeg-blocks-through-ffmpeg)). The one fixed since 0.1.0 is on
+Every error `aw.py` prints and the inputs that behave unexpectedly, in 0.7.2 (the `v0.7.2` tag, commit `a185c05`).
+The JPEG block guard now works through ffmpeg as well as Pillow
+([below](#jpeg-blocks-through-ffmpeg)). The tie issue fixed since 0.1.0 is on
 [Versions and upgrading](Versions-and-Upgrading#a-tie-in-both-orders).
 
 ## Error messages
@@ -323,7 +323,7 @@ colour count (`info` gives `unique_colours`, which counts transparent pixels as 
 ## JPEG blocks through ffmpeg
 
 Since 0.6.0, `pixel` does not take a JPEG's 8 px block edges for a 2 or 4 px pixel grid: when at least 0.8 of the
-colour steps sit on the 8 px lattice, it reports scale 1 with a note. A smooth JPEG (random colours, enlarged,
+colour or luma steps sit on the 8 px lattice, it reports scale 1 with a note. A smooth JPEG (random colours, enlarged,
 blurred, saved at quality 55), with Pillow:
 
 ```sh
@@ -344,10 +344,10 @@ The `grid` part of what it prints:
    },
 ```
 
-The same file on Windows with Python 3.9 and no Pillow, decoded through ffmpeg 9.0.1, read as scale 2 with a
-native size of 384 x 384, `uniform_blocks` 5.0 and 146005 orphans: the guard did not fire. Measured on that
-decode, the share of steps on the 8 px lattice was 0.665 (0.952 through Pillow), under the 0.8 the guard needs.
-Without Pillow, give `--scale 1` for a photo or install Pillow. Not fixed in 0.7.1, whose JPEG change (below) is in the grid reading, not in this guard.
+Through 0.7.1, ffmpeg's chroma upsampling added 2 px colour steps: only 0.665 of the RGB steps sat on the
+8 px lattice, below the guard's 0.8 threshold. The file read as scale 2. Since 0.7.2 the guard also checks
+luma, where the share is 0.881, and the same fixture reads as scale 1 without Pillow. An explicit `--scale`
+still bypasses the guard. On 112 real JPEGs, both decoders kept their earlier grid scales.
 
 ## A small grid in a high-quality JPEG
 

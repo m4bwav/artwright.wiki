@@ -9,7 +9,7 @@ from there.
 - **Usage mistakes are the exception.** A missing required option or a value outside a fixed list is caught by
   Python's argument parser before `aw.py` runs. The usage text goes to stderr, nothing goes to stdout, and the exit
   code is 2. See [Errors and edge cases](Errors-and-Edge-Cases#usage-errors-exit-2-and-no-json).
-- **`--version`** prints the bare version, `0.7.1`, not JSON.
+- **`--version`** prints the bare version, `0.7.2`, not JSON.
 - **A folder** given where images are expected is read one level deep, sorted by name, keeping `.png`, `.jpg`,
   `.jpeg`, `.webp`, `.gif`, `.bmp`, `.tif` and `.tiff`.
 - **Paths come back as you gave them.** Files found by listing a folder are printed with the system's separator,

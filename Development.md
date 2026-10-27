@@ -12,7 +12,7 @@ agent) changing it are in [AGENTS.md](https://github.com/m4bwav/artwright/blob/m
 | `tests/` | `test_aw.py` (offline tests for `aw.py`) and `check_skills.py` (structure and safety checks) |
 | `scripts/` | `budget.py` (size budget) and `eval-wsl.sh` (runs the eval cases under WSL2, Linux or macOS) |
 | `evals/` | `evals.json` and the eval cases; `fixtures/make_fixtures.py` draws the test images |
-| `.claude-plugin/` | `plugin.json` (the manifest, version 0.7.1) and `marketplace.json` |
+| `.claude-plugin/` | `plugin.json` (the manifest, version 0.7.2) and `marketplace.json` |
 | `ai-docs/` | session notes, decisions, research and the handoff for the next session |
 | root | the shared evergreen record: `evergreen.json`, RESEARCH, CHANGELOG, LEARNINGS, TESTS, MAINTENANCE |
 
@@ -26,7 +26,9 @@ python tests/test_aw.py
 python scripts/budget.py
 ```
 
-On a fresh clone of the `v0.7.1` tag at `5d0a14e` (Windows, Python 3.14.6, Pillow 12.3.0) these printed, in part:
+On the 0.7.2 source before release (Windows, Python 3.14.6, Pillow 12.3.0), tests ran 87 cases with one
+museum-network skip and zero failures. Skill checks passed; aw.py remains 86 KB (yellow).
+The earlier `v0.7.1` run at `5d0a14e` printed, in part:
 
 <!-- outputs: skip (copied from the test run on 2026-10-26, not printed by the wiki's verification script) -->
 ```text
@@ -77,26 +79,28 @@ TESTS.md.
 
 ## Releases
 
-Five so far: [0.3.0](https://github.com/m4bwav/artwright/releases/tag/v0.3.0) (2026-10-23),
+Six so far: [0.3.0](https://github.com/m4bwav/artwright/releases/tag/v0.3.0) (2026-10-23),
 [0.4.0](https://github.com/m4bwav/artwright/releases/tag/v0.4.0) and
 [0.4.2](https://github.com/m4bwav/artwright/releases/tag/v0.4.2) (2026-10-24),
 [0.7.0](https://github.com/m4bwav/artwright/releases/tag/v0.7.0) and
-[0.7.1](https://github.com/m4bwav/artwright/releases/tag/v0.7.1) (2026-10-26).
+[0.7.1](https://github.com/m4bwav/artwright/releases/tag/v0.7.1) and
+[0.7.2](https://github.com/m4bwav/artwright/releases/tag/v0.7.2) (2026-10-26).
 `.github/workflows/release.yml` runs when a `v*` tag is pushed: it fails unless the tag matches the version in
 `.claude-plugin/plugin.json`, runs `check_skills.py` and `budget.py`, zips `skills/` with the README, LICENSE and
 SECURITY.md as `artwright-<version>.zip`, and publishes a GitHub release with generated notes. Tags are made by the
-maintainer. The CHANGELOG's Releases list says which versions were tagged; at `v0.7.1` it still lists 0.7.1 as "not tagged
-yet" and 0.4.0 as "never tagged", although both tags and releases exist. 0.1.0, 0.1.1, 0.2.0, 0.4.1, 0.5.0 and
+maintainer. The CHANGELOG's Releases list says which versions were tagged; its earlier mistakes about 0.7.1
+and 0.4.0 were corrected in PR #24. 0.1.0, 0.1.1, 0.2.0, 0.4.1, 0.5.0 and
 0.6.0 were never tagged. When a packaged file changes, the manifest version and the CHANGELOG's release notes move
 with it, and a breaking change to the verdict contract bumps the minor version.
 
 ## The examples on this wiki
 
 Each output on these pages was printed by a script that draws its test images in code, copies `aw.py`,
-`aw_measure.py` and `aw_geom.py` from a fresh clone of the `v0.7.1` tag into a scratch folder, and runs every
-page's command and Python block there; the output was pasted, not typed. It ran three times on 2026-10-26: Linux
+`aw_measure.py` and `aw_geom.py` from the `v0.7.2` tag archive into a scratch folder, and runs every
+page's command and Python block there; the output was pasted, not typed. It ran on 2026-10-26: Linux
 (WSL2) with Python 3.14.4 and Pillow 13.0.0 (the pages show this run), Linux with Pillow hidden, and Windows with
-Python 3.9.25, no Pillow and ffmpeg 9.0.1. For Versions and upgrading the same script ran against the `v0.4.2` tag,
+Python 3.14.6 with and without Pillow, using ffmpeg 9.0.1 for fallback decoding. For Versions and upgrading
+the earlier script ran against the `v0.4.2` tag,
 and the first wiki's script against 0.1.0 (`997f5b9`). The script and its saved outputs are kept in the
 maintainer's private notes, since they print the masked home folder; the repository's
 `ai-docs/notes/2026-10-22-github-wiki.md` says how to rerun them. Home folders are shown as `/home/you` and times

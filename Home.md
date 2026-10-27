@@ -11,7 +11,7 @@ file that other plugins read.
 It does not generate images, edit them, fix pixel grids, judge video or score brand fidelity. It judges, explains
 and says what to change next.
 
-The current release is 0.7.1, tagged `v0.7.1` on 2026-10-26
+The current release is 0.7.2, tagged `v0.7.2` on 2026-10-26
 ([Versions and upgrading](Versions-and-Upgrading)). Since 0.3.0 it gained `geomgate`, `sprite` and `setfit`,
 lightness-based value numbers, a grain estimate, and pixel-art craft numbers (banding, pillow shading, corner
 doubles, tile repetition) that are reported but have no pass lines yet. It installs as a Claude Code plugin straight from this
@@ -96,7 +96,7 @@ prints one JSON object like this one, with `"ok"` saying whether it worked.
 
 ## About the examples
 
-Every output on these pages was printed by `aw.py` 0.7.1, from the `v0.7.1` tag at commit `5d0a14e` (2026-10-26),
+Every output on these pages was printed by `aw.py` 0.7.2, from the `v0.7.2` tag at commit `a185c05` (2026-10-26),
 the same `aw.py`, `aw_measure.py` and `aw_geom.py` that the release zip holds, unless the page names an older
 version. It ran
 on Linux with Python 3.14.4 and Pillow 13.0.0, against images drawn in code for the run: `dusk.png` and `noon.png`

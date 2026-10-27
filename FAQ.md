@@ -76,8 +76,8 @@ was run for this wiki.
 
 ## Is there a release?
 
-Yes. The latest is 0.7.1, tagged `v0.7.1` on 2026-10-26. Its
-[release page](https://github.com/m4bwav/artwright/releases/tag/v0.7.1) holds `artwright-0.7.1.zip`: the four
+Yes. The latest is 0.7.2, tagged `v0.7.2` on 2026-10-26. Its
+[release page](https://github.com/m4bwav/artwright/releases/tag/v0.7.2) holds `artwright-0.7.2.zip`: the four
 skill folders with the README, LICENSE and SECURITY.md. 0.3.0, 0.4.0, 0.4.2 and 0.7.0 have releases too; the
 versions in between were never tagged and ship inside the next release ([Versions and upgrading](Versions-and-Upgrading)).
 

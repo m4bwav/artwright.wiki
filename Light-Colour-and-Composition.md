@@ -594,8 +594,8 @@ python aw.py stats dusk_256_noise.png
 ```
 
 `comp dusk_256_noise.png` then gave `noise_sigma` 3.93, `noise_floor` 0.03089 and a sharpness ratio of 5.18, with
-no flags. The repository's cli.md does not say that the estimate is taken at 256 px; read `noise` as grain at the
-scale the measures see, not at full size.
+no flags. Since 0.7.2, cli.md states that the estimate is taken on the measuring copy, whose long edge is at
+most `--edge` (default 256 px). Read `noise` as grain at that size, not at full size.
 
 ## Testing the flags with degrade
 

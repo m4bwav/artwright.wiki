@@ -1,11 +1,12 @@
 What each version of artwright changed, which changes reach a caller of `aw.py` or a reader of `verdict.json`, and
-what to do when moving to 0.7.1. The reasons for every change are in the
+what to do when moving to 0.7.2. The reasons for every change are in the
 [CHANGELOG](https://github.com/m4bwav/artwright/blob/main/CHANGELOG.md).
 
 ## The versions
 
 | Version | On `main` | Tagged | What it brought |
 |---|---|---|---|
+| 0.7.2 | 2026-10-26 (`8006f0d`) | yes, `v0.7.2` ([release](https://github.com/m4bwav/artwright/releases/tag/v0.7.2)) | smooth JPEG block rejection works through ffmpeg; grain and edge measuring sizes documented |
 | 0.7.1 | 2026-10-26 (`516f320`) | yes, `v0.7.1` on 2026-10-26 ([release](https://github.com/m4bwav/artwright/releases/tag/v0.7.1)) | `pixel` finds a scale 2 or 3 grid in a high-quality JPEG, with `grid.lattice_contrast` |
 | 0.7.0 | 2026-10-25 (`bf6864d`) | yes, `v0.7.0` on 2026-10-26 ([release](https://github.com/m4bwav/artwright/releases/tag/v0.7.0)) | `pixel` craft numbers, reported and never failed: banding, pillow shading, corner doubles, interior jaggies, `--bg` grounds, tile repetition; `degrade` banding and pillow; pixel-art, AI-look and material rows in the knowledge files |
 | 0.6.0 | 2026-10-25 (`0624da4`) | no, ships inside 0.7.0 | an averaged measuring copy, value as L*, notan cuts where the values divide, `light` separation, the grain estimate and `comp`'s noise floor, the JPEG block guard in `pixel`, grey contact sheets, `degrade` noise, band and alias |
@@ -18,9 +19,9 @@ what to do when moving to 0.7.1. The reasons for every change are in the
 | 0.1.1 | 2026-10-22 (`8ee7740`) | no, ships inside 0.3.0 | a tie in both orders resolves as a tie; exit codes stated in the README; paid-tier eval fixes to the skill descriptions |
 | 0.1.0 | 2026-10-21 (`08b7e56`) | no | the four skills and `aw.py` |
 
-The "On `main`" commit is where the script's version string first changed. Five versions have tags and releases:
-0.3.0, 0.4.0, 0.4.2, 0.7.0 and 0.7.1. Anyone on another version installed from the default branch at some commit.
-`python aw.py --version` says which version you have; 0.7.1 prints `0.7.1`. The manifest moved to 0.1.1 only at
+The "On `main`" commit is where the script's version string first changed. Six versions have tags and releases:
+0.3.0, 0.4.0, 0.4.2, 0.7.0, 0.7.1 and 0.7.2. Anyone on another version installed from the default branch at some commit.
+`python aw.py --version` says which version you have; 0.7.2 prints `0.7.2`. The manifest moved to 0.1.1 only at
 `8ee7740`, after some 0.1.1 fixes (the tie fix among them) were already on `main`, so a copy that says 0.1.0 may or
 may not have them.
 
@@ -30,11 +31,18 @@ may not have them.
   install again with the two commands on [Getting started](Getting-Started#install-in-claude-code). Not run for this
   wiki.
 - With copied skill folders, replace all four folders under your agent's skills folder with the ones from a fresh
-  clone or from `artwright-0.7.1.zip` on the release page. Replace them together: the siblings run the hub's
+  clone or from `artwright-0.7.2.zip` on the release page. Replace them together: the siblings run the hub's
   script, and from 0.4.0 that script is three files (`aw.py`, `aw_measure.py`, `aw_geom.py`).
 - **Your private record** (`ARTWRIGHT_HOME`, default `~/.artwright`) needs no change. Its files keep their format;
   only new cache rows and labels carry extra fields. Rows stored under an older rubric version are no longer found
   by default (below).
+
+## From 0.7.1
+
+The smooth quality 55 JPEG now reads as scale 1 through ffmpeg as well as Pillow. The guard keeps its 0.8
+threshold and checks luma as well as RGB; explicit `--scale` still bypasses it. Genuine scale 2 fixtures pass
+through both decoders. No PNG behavior changes. The grain-copy and `edges_info` documentation now states the
+actual measuring size. The verdict contract and stored records are unchanged.
 
 ## From 0.3.0, 0.4.0 or 0.4.2
 

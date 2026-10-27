@@ -57,8 +57,8 @@ The always-on cost is the four skill descriptions; the rest loads only when a sk
 ## Install in other agents
 
 Link or copy each folder under `skills/` into your agent's skills folder: `~/.claude/skills`, `~/.agents/skills`,
-`~/.copilot/skills` or `.cursor/skills`. The folders come from a clone or from `artwright-0.7.1.zip` on the
-[release page](https://github.com/m4bwav/artwright/releases/tag/v0.7.1), which holds the same `aw.py`,
+`~/.copilot/skills` or `.cursor/skills`. The folders come from a clone or from `artwright-0.7.2.zip` on the
+[release page](https://github.com/m4bwav/artwright/releases/tag/v0.7.2), which holds the same `aw.py`,
 `aw_measure.py` and `aw_geom.py` these pages were checked with (same SHA-256). Install all four together. The three sibling skills
 run the hub's script by the relative path `../artwright/scripts/aw.py`, so they need the `artwright` folder beside
 them. This route was not run for this wiki.
@@ -90,7 +90,7 @@ With Pillow installed, on Linux, this prints:
 
 ```text
 {
- "artwright": "0.7.1",
+ "artwright": "0.7.2",
  "python": "3.14.4",
  "python_ok": true,
  "pillow": "13.0.0",
@@ -109,7 +109,7 @@ Without Pillow and without ffmpeg, `decode` shrinks to PNG and a note says how t
 
 ```text
 {
- "artwright": "0.7.1",
+ "artwright": "0.7.2",
  "python": "3.14.4",
  "python_ok": true,
  "pillow": null,
