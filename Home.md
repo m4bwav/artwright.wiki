@@ -111,3 +111,7 @@ Elsewhere: the [README](https://github.com/m4bwav/artwright#readme), the
 [CHANGELOG](https://github.com/m4bwav/artwright/blob/main/CHANGELOG.md), the
 [command list in the repository](https://github.com/m4bwav/artwright/blob/main/skills/artwright/references/cli.md)
 and the [issues](https://github.com/m4bwav/artwright/issues).
+
+## Works with other plugins
+
+brandwright, polywright, pixelwright, cinewright, historywright, askwright, grindwright: see [Works with](Works-with) for what each pairing does.
