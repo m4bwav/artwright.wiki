@@ -69,3 +69,7 @@ artwright works on its own. These plugins either call it or are called by it. Fo
 **Example.** Overnight, grindwright generates card art, artwright rejects the off-brief ones, and the morning decision page holds only the survivors.
 
 **Use both when** art is made unattended. The check stands in for the person until they are back.
+
+## fractalwright
+
+[fractalwright](https://github.com/m4bwav/fractalwright): artwright judges and critiques fractalwright's renders (light, composition, colour) before a pick.
