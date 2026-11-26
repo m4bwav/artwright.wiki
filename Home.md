@@ -14,7 +14,7 @@ and says what to change next.
 The current release is 0.7.2, tagged `v0.7.2` on 2026-10-26
 ([Versions and upgrading](Versions-and-Upgrading)). Since 0.3.0 it gained `geomgate`, `sprite` and `setfit`,
 lightness-based value numbers, a grain estimate, and pixel-art craft numbers (banding, pillow shading, corner
-doubles, tile repetition) that are reported but have no pass lines yet. It installs as a Claude Code plugin straight from this
+doubles, tile repetition) that are reported but have no pass lines yet. It installs as an agent plugin straight from this
 repository, and the skill folders, also in the release's zip, work in other agents that read skills. In Claude
 Code, type these two commands.
 
