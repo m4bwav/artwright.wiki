@@ -1,8 +1,14 @@
 [Home](Home)
 
-Using it
+Setup
 
 - [Getting started](Getting-Started)
+- [Install Python](Install-Python)
+- [Install ffmpeg](Install-Ffmpeg)
+- [Troubleshooting](Troubleshooting)
+
+Using it
+
 - [Skills](Skills)
 - [Commands](Commands)
 - [Light, colour and composition](Light-Colour-and-Composition)

@@ -1,14 +1,25 @@
 artwright is four skill folders and one Python script. An agent loads the skills from their descriptions and runs
 the script itself; you rarely type `aw.py` by hand, but you can, and every page of this wiki shows it that way.
 
+## Setup checklist
+
+New to this? Do these in order, skipping any you already have.
+
+1. **Python 3.9 or later.** Skip if `python --version` prints 3.9 or later. Otherwise: [Install Python](Install-Python).
+2. **Optional: Pillow or ffmpeg**, to read JPEG and WebP as well as PNG. Skip if you only judge PNG files. Pillow: [Install Python, optional Pillow](Install-Python#optional-pillow). ffmpeg: [Install ffmpeg](Install-Ffmpeg).
+3. Install the plugin itself: [Install in Claude Code](#install-in-claude-code) or [Install in other agents](#install-in-other-agents) below.
+4. Run it once: [check what works on your machine](#check-what-works-on-your-machine) with `doctor`.
+
+Stuck? See [Troubleshooting](Troubleshooting).
+
 ## What you need
 
 | Need | Detail |
 |---|---|
 | An agent that reads skills | Claude Code as a plugin; GitHub Copilot, Cursor and Codex by copying the skill folders (the README names these four; only Claude Code was run for this wiki) |
-| Python 3.9 or later | `aw.py` uses the standard library only. CI runs it on Linux, macOS and Windows with Python 3.9 and 3.14 |
-| Pillow (optional) | Version 11 or later. Faster, and it decodes every common format. Without it, PNG is decoded in pure Python |
-| ffmpeg (optional) | Used only when Pillow is absent, to decode JPEG, WebP and other formats |
+| [Python 3.9 or later](Install-Python) | `aw.py` uses the standard library only. CI runs it on Linux, macOS and Windows with Python 3.9 and 3.14 |
+| [Pillow](Install-Python#optional-pillow) (optional) | Version 11 or later. Faster, and it decodes every common format. Without it, PNG is decoded in pure Python |
+| [ffmpeg](Install-Ffmpeg) (optional) | Used only when Pillow is absent, to decode JPEG, WebP and other formats |
 
 `aw.py` makes no network request unless you name a Lospec palette that is not cached yet, or run
 `doctor --probe` (see [Commands](Commands#doctor)).
