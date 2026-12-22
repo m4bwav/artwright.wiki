@@ -11,6 +11,7 @@ Using it
 
 - [Skills](Skills)
 - [Commands](Commands)
+- [Command list](Command-List)
 - [Light, colour and composition](Light-Colour-and-Composition)
 - [How images are judged](How-Images-Are-Judged)
 - [Verdict contract](Verdict-Contract)
