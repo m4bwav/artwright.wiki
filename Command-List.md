@@ -1,6 +1,6 @@
 <!-- wikiwright commands: written from the tool's own help. Run the command again instead of editing. -->
 
-Every command of `aw.py` 0.12.10, printed from the tool's own help.
+Every command of `aw.py` 0.12.11, printed from the tool's own help.
 
 | command | what it does |
 |---|---|
