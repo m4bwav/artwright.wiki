@@ -81,7 +81,7 @@ prints one JSON object like this one, with `"ok"` saying whether it worked.
   run the first commands.
 - [Skills](Skills): what each of the four skills does, what it refuses, and which sibling owns nearby requests.
 - [Commands](Commands): every `aw.py` command and option, with real output, including the render, sprite and
-- [Command list](Command-List): every command of `aw.py` 0.12.9 with its options, from the tool's own help.
+- [Command list](Command-List): every command of `aw.py` 0.12.10 with its options, from the tool's own help.
   series gates and the pixel craft numbers.
 - [Light, colour and composition](Light-Colour-and-Composition): `light`, `gamut`, `accents`, `depth` and `comp`,
   their flags, text bands, grain, and the damage kinds that test them.
